@@ -13,6 +13,7 @@ public static class LevelValidator
         int width = rows[0].Length;
         Vector2Int? player = null, exit = null;
         var relics = new List<Vector2Int>();
+        var others = new List<Vector2Int>(); // düşman, tuzak ve toplananlar
         for (int y = 0; y < rows.Length; y++)
         {
             if (rows[y].Length != width) errors.Add($"Satır {y + 1} uzunluğu {rows[y].Length}, beklenen {width}.");
@@ -23,6 +24,7 @@ public static class LevelValidator
                 if (border && LevelSymbols.IsFloor(c)) errors.Add($"Sınır açık: satır {y + 1}, sütun {x + 1}.");
                 if (c == LevelSymbols.Door && LeadsNowhere(rows, x, y)) errors.Add($"Kapı duvara açılıyor: satır {y + 1}, sütun {x + 1}.");
                 if (c == LevelSymbols.Relic) relics.Add(new Vector2Int(x, y));
+                if ("GgWwSBHCT".IndexOf(c) >= 0) others.Add(new Vector2Int(x, y));
                 if (c == LevelSymbols.Player) { if (player != null) errors.Add("Birden fazla P var."); player = new Vector2Int(x, y); }
                 if (c == LevelSymbols.Exit) { if (exit != null) errors.Add("Birden fazla E var."); exit = new Vector2Int(x, y); }
             }
@@ -36,13 +38,15 @@ public static class LevelValidator
         if (!reachable.ContainsKey(exit.Value)) errors.Add("Çıkışa ulaşılamıyor.");
         foreach (Vector2Int r in relics)
             if (!reachable.ContainsKey(r)) errors.Add($"Emanete ulaşılamıyor: satır {r.y + 1}, sütun {r.x + 1}.");
+        foreach (Vector2Int o in others)
+            if (!reachable.ContainsKey(o)) errors.Add($"Kapalı yerde kalan işaret '{rows[o.y][o.x]}': satır {o.y + 1}, sütun {o.x + 1}.");
         return errors;
     }
 
     // Kapı bir yere açılmalı: karşılıklı iki yanı (üst-alt ya da sol-sağ) yürünebilir olmalıdır.
     private static bool LeadsNowhere(string[] rows, int x, int y)
     {
-        bool Open(int cx, int cy) => cy >= 0 && cy < rows.Length && cx >= 0 && cx < rows[cy].Length && LevelSymbols.IsWalkable(rows[cy][cx]);
+        bool Open(int cx, int cy) => LevelSymbols.IsWalkable(rows, cx, cy);
         return !(Open(x, y - 1) && Open(x, y + 1)) && !(Open(x - 1, y) && Open(x + 1, y));
     }
 
@@ -58,8 +62,7 @@ public static class LevelValidator
             foreach (Vector2Int d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
             {
                 Vector2Int n = c + d;
-                if (n.y < 0 || n.y >= rows.Length || n.x < 0 || n.x >= rows[n.y].Length) continue;
-                if (distance.ContainsKey(n) || !LevelSymbols.IsWalkable(rows[n.y][n.x])) continue;
+                if (distance.ContainsKey(n) || !LevelSymbols.IsWalkable(rows, n.x, n.y)) continue;
                 distance[n] = distance[c] + 1;
                 queue.Enqueue(n);
             }

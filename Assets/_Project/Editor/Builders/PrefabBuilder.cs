@@ -41,9 +41,9 @@ public static class PrefabBuilder
         Mark('D', BuildDoor());
         Mark('T', BuildTrap());
         Mark('E', BuildExit());
-        Mark('I', Decor("Column", "Props/Column", new Vector2(0.95f, 0.6f), true, fades: true));
-        Mark('K', Decor("Sarcophagus", "Props/Sarcophagus", new Vector2(0.95f, 0.6f), true, fades: true));
-        Mark('A', Decor("AnubisShrine", "Props/AnubisShrine", new Vector2(1.8f, 0.7f), true, offsetX: 0.5f));
+        Mark('I', Decor("Column", "Props/Column", new Vector2(0.95f, 1.9f), true, scale: 0.85f));
+        Mark('K', Decor("Sarcophagus", "Props/Sarcophagus", new Vector2(0.95f, 1.9f), true));
+        Mark('A', Decor("AnubisShrine", "Props/AnubisShrine", new Vector2(1.8f, 1.6f), true, offsetX: 0.5f));
         Mark('V', BuildDisplayCase());
         Mark('F', BuildBrazier());
         Mark('J', Decor("CanopicJars", "Props/CanopicJars", new Vector2(0.95f, 0.5f), false, scale: 0.8f));
@@ -360,14 +360,14 @@ public static class PrefabBuilder
 
     // ================================================================ Dekor
     // tall: görüşü ve ışığı keser (Wall katmanı). Alçak dekorlar yalnızca yürümeyi engeller.
-    private static GameObject Decor(string name, string sprite, Vector2 colliderSize, bool tall, float offsetX = 0f, float scale = 1f, bool fades = false)
+    private static GameObject Decor(string name, string sprite, Vector2 colliderSize, bool tall, float offsetX = 0f, float scale = 1f)
     {
         GameObject go = Kit.New(name, null, default, tall ? Kit.LayerWall : Kit.LayerLowProp);
         var box = go.AddComponent<BoxCollider2D>();
         box.size = colliderSize;
-        box.offset = new Vector2(offsetX, -0.1f);
-        SpriteRenderer r = Kit.Sprite("Sprite", go.transform, ArtImporter.One(sprite), EffectBuilder.Lit, ObjectOrder, new Vector3(offsetX, -0.42f, 0f), scale);
-        if (fades) go.AddComponent<FadeWhenPlayerBehind>().Set("spriteRenderer", r);
+        // Kutu tabandan başlar: yüksek dekorların gövdesi de katıdır, içinden geçilemez.
+        box.offset = new Vector2(offsetX, tall ? -0.4f + colliderSize.y * 0.5f : -0.1f);
+        Kit.Sprite("Sprite", go.transform, ArtImporter.One(sprite), EffectBuilder.Lit, ObjectOrder, new Vector3(offsetX, -0.42f, 0f), scale);
         return Kit.SavePrefab(go, "Decor");
     }
 

@@ -26,6 +26,32 @@ public class LevelTests
     }
 
     [Test]
+    public void Dogrulayici_SutunGovdesindenGecmez()
+    {
+        // Sütunun üstündeki hücre boş görünür ama gövde oradadır: tek geçit kapanmış sayılır.
+        string[] map = { "######", "#P.RE#", "##I###", "######" };
+        Assert.IsTrue(LevelValidator.Validate(map).Any(e => e.StartsWith("Çıkışa ulaşılamıyor")));
+    }
+
+    [TestCase("Column")]
+    [TestCase("Sarcophagus")]
+    [TestCase("AnubisShrine")]
+    public void YuksekDekor_GovdesiKatidir(string prefab)
+    {
+        var go = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Decor/{prefab}.prefab");
+        var box = go.GetComponent<BoxCollider2D>();
+        Assert.IsFalse(box.isTrigger);
+        Assert.AreEqual(LayerMask.NameToLayer("Wall"), go.layer);
+        // Üstteki hücre dolu, onun üstündeki hücre boş kalmalı (harita kuralı: LevelSymbols.Tall)
+        float top = box.offset.y + box.size.y * 0.5f;
+        Assert.That(top, Is.InRange(1f, 1.6f));
+        // Görselin çarpışmasız kalan üst kısmı küçük olmalı
+        var sprite = go.GetComponentInChildren<SpriteRenderer>();
+        float visualTop = sprite.transform.localPosition.y + sprite.sprite.bounds.max.y * sprite.transform.localScale.y;
+        Assert.Less(visualTop - top, 0.5f);
+    }
+
+    [Test]
     public void Dogrulayici_AcikSiniriBulur()
     {
         Assert.IsTrue(LevelValidator.Validate(new[] { "#####", "#PRE.", "#####" }).Any(e => e.StartsWith("Sınır açık")));

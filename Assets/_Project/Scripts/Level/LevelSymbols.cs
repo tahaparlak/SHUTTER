@@ -8,8 +8,17 @@ public static class LevelSymbols
 {
     public const char Wall = '#', Floor = '.', Empty = ' ', Player = 'P', Exit = 'E', Relic = 'R', Door = 'D';
     public const string Solid = "#IAKVFJvoX_"; // üzerinden yürünemeyen işaretler
+    public const string Tall = "IKA_"; // gövdesi bir üstteki hücreyi de kaplayan yüksek dekorlar
 
     public static bool IsWall(char c) => c == Wall;
     public static bool IsFloor(char c) => c != Wall && c != Empty;
     public static bool IsWalkable(char c) => c != Empty && Solid.IndexOf(c) < 0;
+    public static bool IsTall(char c) => Tall.IndexOf(c) >= 0;
+
+    // Haritadaki bir hücreden geçilebilir mi? (satır 0 = üst) Sütun gövdesinin durduğu hücre boş görünse de kapalıdır.
+    public static bool IsWalkable(string[] rows, int x, int y)
+    {
+        if (y < 0 || y >= rows.Length || x < 0 || x >= rows[y].Length || !IsWalkable(rows[y][x])) return false;
+        return y + 1 >= rows.Length || x >= rows[y + 1].Length || !IsTall(rows[y + 1][x]);
+    }
 }

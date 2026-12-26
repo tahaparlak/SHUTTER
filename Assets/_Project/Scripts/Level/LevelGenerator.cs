@@ -226,6 +226,7 @@ public class LevelGenerator
 
     private bool IsOpen(int x, int y, int margin)
     {
+        if (y > 0 && LevelSymbols.IsTall(grid[x, y - 1])) return false; // altındaki sütunun gövdesi burada duruyor
         for (int dx = -margin; dx <= margin; dx++) for (int dy = -margin; dy <= margin; dy++)
         {
             int nx = x + dx, ny = y + dy;

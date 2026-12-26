@@ -60,7 +60,8 @@ public static class ArtImporter
         foreach (string name in new[] { "Player", "Guard", "GuardElite", "Sentinel", "Wisp", "WispElite" })
             yield return new Spec
             {
-                Path = "Characters/" + name, Ppu = PropPpu, CellW = 320, CellH = 320, Mipmaps = true,
+                // Mipmap kapalı: boyutu 2'nin kuvveti olmayan atlas mipmap ile sıkıştırılamaz (35 MB yerine 9 MB)
+                Path = "Characters/" + name, Ppu = PropPpu, CellW = 320, CellH = 320,
                 Pivot = new Vector2(0.5f, 0.1625f), // ayakların bastığı nokta
                 Names = File.ReadAllText($"{Art}Characters/{name}_names.txt").Split(new[] { '\n', '\r', ' ' }, StringSplitOptions.RemoveEmptyEntries)
             };

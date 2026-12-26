@@ -9,7 +9,7 @@ TextureImporter:
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 0
     linearTexture: 0
     fadeOut: 0
@@ -138,6 +138,6 @@ TextureImporter:
       Guard_N_0: 1845668309515688623
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: normal3|True
+  userData: normal3|False
   assetBundleName: 
   assetBundleVariant: 

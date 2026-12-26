@@ -22,7 +22,7 @@ public static class UiKit
         var scaler = go.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f; // 16:9, 16:10 ve 21:9'da taşma olmasın
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; // dar ya da geniş ekranda hiçbir şey taşmaz
         go.AddComponent<GraphicRaycaster>();
         return canvas;
     }

@@ -75,4 +75,23 @@ public class AiRulesTests
         Assert.AreEqual(0f, LightExposure.Contribution(9f, 5f, 1f), 0.001f);
         Assert.Greater(LightExposure.Contribution(1f, 5f, 1f), LightExposure.Contribution(3f, 5f, 1f));
     }
+    // Oyuncu flaşı hep baktığı yöne patlatır, yani heykel o an zaten "Donuk" olur.
+    [Test]
+    public void Horus_BakilirkenFlaslaninca_DonukKalmaSuresiSilinmez()
+    {
+        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var go = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Characters/HorusSentinel.prefab"));
+        try
+        {
+            var horus = go.GetComponent<HorusSentinel>();
+            foreach (MonoBehaviour part in new MonoBehaviour[] { go.GetComponentInChildren<CharacterVisual>(), go.GetComponent<EnemyPathFollower>(), go.GetComponent<EnemySenses>(), horus })
+                part.GetType().GetMethod("Awake", hidden)?.Invoke(part, null);
+            horus.Machine.ChangeState(horus.FrozenState);
+            typeof(HorusSentinel).GetMethod("ReactToFlash", hidden).Invoke(horus, new object[] { Vector2.zero });
+
+            Assert.AreSame(horus.FrozenState, horus.Machine.CurrentState);
+            Assert.Greater((float)typeof(SentinelFrozenState).GetField("holdTimer", hidden).GetValue(horus.FrozenState), 1f);
+        }
+        finally { Object.DestroyImmediate(go); }
+    }
 }

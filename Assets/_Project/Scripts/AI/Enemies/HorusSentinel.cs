@@ -46,7 +46,7 @@ public class HorusSentinel : EnemyBase
     protected override void ReactToFlash(Vector2 origin)
     {
         if (Machine.CurrentState == DormantState) return; // uyuyan heykel flaşla uyanmaz
-        FrozenState.HoldFor(data.flashFreezeTime * GameSession.Difficulty.stunTime);
         Machine.ChangeState(FrozenState);
+        FrozenState.HoldFor(data.flashFreezeTime * GameSession.Difficulty.stunTime); // geçişten sonra: zaten donuksa Exit süreyi sıfırlar
     }
 }

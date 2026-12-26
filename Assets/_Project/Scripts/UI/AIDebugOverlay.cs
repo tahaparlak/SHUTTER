@@ -59,18 +59,18 @@ public class AIDebugOverlay : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!visible) return;
+        if (!visible || !GameStateManager.IsPlaying) return; // menü ve sonuç ekranlarını örtmesin
         float scale = Screen.height / 1080f;
-        style ??= new GUIStyle(GUI.skin.label) { richText = true, alignment = TextAnchor.UpperLeft };
+        style ??= new GUIStyle(GUI.skin.label) { richText = true, wordWrap = false, alignment = TextAnchor.UpperLeft };
         box ??= new GUIStyle(GUI.skin.box);
-        style.fontSize = Mathf.RoundToInt(18f * scale);
+        style.fontSize = Mathf.RoundToInt(23f * scale);
 
         foreach (EnemyBase e in EnemyBase.All)
         {
             Vector3 p = cam.WorldToScreenPoint(e.transform.position);
             if (p.x < 0f || p.x > Screen.width || p.y < 0f || p.y > Screen.height) continue;
             string state = e.Machine.CurrentState != null ? e.Machine.CurrentState.Name : "-";
-            var r = new Rect(p.x + 26f * scale, Screen.height - p.y - 30f * scale, 230f * scale, 52f * scale);
+            var r = new Rect(p.x + 26f * scale, Screen.height - p.y - 30f * scale, 400f * scale, 64f * scale);
             GUI.Box(r, GUIContent.none, box);
             GUI.Label(r, $" <b>{state}</b>\n Farkındalık {e.Senses.Awareness:0.00}  Görüyor: {(e.Senses.CanSeePlayer ? "evet" : "hayır")}", style);
         }
@@ -81,7 +81,7 @@ public class AIDebugOverlay : MonoBehaviour
         text.AppendLine($" Son A* aramasında açılan hücre: {AStarPathfinder.LastExpanded}");
         text.Append(" Mavi çizgi: A* yolu (ip gerdirme ile düzleştirilmiş)");
         if (SceneFlow.IsEndless) text.Append($"\n BSP tohumu: {GameSession.EndlessSeed}  derinlik: {GameSession.EndlessDepth}");
-        var panel = new Rect(20f * scale, Screen.height - 330f * scale, 640f * scale, 132f * scale);
+        var panel = new Rect(20f * scale, Screen.height - 355f * scale, 720f * scale, 158f * scale);
         GUI.Box(panel, GUIContent.none, box);
         GUI.Label(panel, text.ToString(), style);
     }

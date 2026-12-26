@@ -45,16 +45,20 @@ public class AchievementToast : MonoBehaviour
         showing = false;
     }
 
+    // Oyun sırasında sayaçların altında, sonuç ekranında ise başlığı kapatmamak için en üstte durur.
+    private static float RestY => GameStateManager.IsPlaying ? -116f : -8f;
+
     private IEnumerator Slide(float from, float to)
     {
+        float rest = RestY;
         for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.35f)
         {
             float k = Mathf.Lerp(from, to, 1f - (1f - t) * (1f - t));
             group.alpha = k;
-            panel.anchoredPosition = new Vector2(-28f, Mathf.Lerp(150f, -116f, k));
+            panel.anchoredPosition = new Vector2(-28f, Mathf.Lerp(150f, rest, k));
             yield return null;
         }
         group.alpha = to;
-        panel.anchoredPosition = new Vector2(-28f, Mathf.Lerp(150f, -116f, to));
+        panel.anchoredPosition = new Vector2(-28f, Mathf.Lerp(150f, rest, to));
     }
 }

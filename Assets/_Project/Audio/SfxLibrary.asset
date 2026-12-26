@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcb08f89f5a9a2c49a320fdd8bb6c385, type: 3}
+  m_Name: SfxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SfxLibrary
+  entries:
+  - id: 0
+    clip: {fileID: 8300000, guid: cdc34478ee48ef2439109e680d36945d, type: 3}
+    volume: 0.75
+    randomPitch: 0
+  - id: 1
+    clip: {fileID: 8300000, guid: a49e00226916b3e47abaca2dad823afc, type: 3}
+    volume: 0.5
+    randomPitch: 0
+  - id: 2
+    clip: {fileID: 8300000, guid: 6de18f40f7457ea429c82d27eec58e2e, type: 3}
+    volume: 0.7
+    randomPitch: 0
+  - id: 3
+    clip: {fileID: 8300000, guid: c638aabeabcad5646af5002ca6c5a18c, type: 3}
+    volume: 0.55
+    randomPitch: 0
+  - id: 4
+    clip: {fileID: 8300000, guid: 6896b1ffdd88a844a90154618bc2f177, type: 3}
+    volume: 0.8
+    randomPitch: 1
+  - id: 5
+    clip: {fileID: 8300000, guid: d535508d6694133459a490d58b8beb09, type: 3}
+    volume: 0.75
+    randomPitch: 0
+  - id: 6
+    clip: {fileID: 8300000, guid: 70ddc12fc4d269f4d81bfb77089441f9, type: 3}
+    volume: 0.22
+    randomPitch: 1
+  - id: 7
+    clip: {fileID: 8300000, guid: dad5303b80ffa074c97fb74594be2a75, type: 3}
+    volume: 0.6
+    randomPitch: 0
+  - id: 8
+    clip: {fileID: 8300000, guid: aed223439923cc841868e278832814c2, type: 3}
+    volume: 0.6
+    randomPitch: 1
+  - id: 9
+    clip: {fileID: 8300000, guid: 2bca6caa000d2d74b9e64753ae106dd1, type: 3}
+    volume: 0.5
+    randomPitch: 1
+  - id: 10
+    clip: {fileID: 8300000, guid: f44a5f9b83744cc41805d9b3939c0fb5, type: 3}
+    volume: 0.5
+    randomPitch: 0
+  - id: 11
+    clip: {fileID: 8300000, guid: f5099e9c10628a14699ac6172766eca5, type: 3}
+    volume: 0.45
+    randomPitch: 1
+  - id: 12
+    clip: {fileID: 8300000, guid: 9074784b0f4ef1149afa15ddb268cbe5, type: 3}
+    volume: 0.45
+    randomPitch: 1
+  - id: 13
+    clip: {fileID: 8300000, guid: d11ba179410e08f458c04818081f586e, type: 3}
+    volume: 0.45
+    randomPitch: 1
+  - id: 14
+    clip: {fileID: 8300000, guid: 7e937962eb06fc442940ce98c5db335e, type: 3}
+    volume: 0.75
+    randomPitch: 0
+  - id: 15
+    clip: {fileID: 8300000, guid: 3858a26bc848e2e4a9dd4b1271e0e980, type: 3}
+    volume: 0.35
+    randomPitch: 1
+  - id: 16
+    clip: {fileID: 8300000, guid: 7904d09bd3cdd9c4bb535b25c5e2beb5, type: 3}
+    volume: 0.6
+    randomPitch: 0
+  - id: 17
+    clip: {fileID: 8300000, guid: b34950d893b811a4ba726b45d2f628c9, type: 3}
+    volume: 0.7
+    randomPitch: 0
+  - id: 18
+    clip: {fileID: 8300000, guid: 8da02dda547376842bb57298e35cd0f9, type: 3}
+    volume: 0.7
+    randomPitch: 0
+  - id: 19
+    clip: {fileID: 8300000, guid: ca6f8eb67001aa442900f76507be1ebb, type: 3}
+    volume: 0.7
+    randomPitch: 0
+  - id: 20
+    clip: {fileID: 8300000, guid: 9eb4b1ac128cdeb4eb7eb6f9889cb327, type: 3}
+    volume: 0.4
+    randomPitch: 0
+  ambientLoop: {fileID: 8300000, guid: 2b7e914a712a0d04abdaeb8ec5355206, type: 3}
+  ambientVolume: 0.22

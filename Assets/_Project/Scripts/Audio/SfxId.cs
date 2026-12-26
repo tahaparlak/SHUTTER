@@ -1,0 +1,25 @@
+// Oyundaki tüm ses efektlerinin kimlikleri. Yeni ses = buraya bir değer + SfxLibrary'de bir kayıt.
+public enum SfxId
+{
+    Flash,
+    FlashEmpty,
+    RelicCollect,
+    BatteryCollect,
+    PlayerHurt,
+    PlayerDeath,
+    Footstep,
+    GuardAlert,
+    GuardSwing,
+    GuardStunned,
+    WispAlert,
+    WispShoot,
+    WispFlee,
+    ProjectileImpact,
+    DoorOpen,
+    Spikes,
+    ExitUnlocked,
+    LevelComplete,
+    Win,
+    GameOver,
+    UIClick,
+}

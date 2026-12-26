@@ -1,0 +1,49 @@
+# Unity'nin ürettiği klasörler
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Çökme kurtarma sahneleri
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
+
+# Projenin elle alınmış eski kopyası
+/SHUTTER_Prototype/
+
+# IDE dosyaları
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.unityproj
+*.DotSettings.user
+
+# Hata ayıklama ve build çıktıları
+*.pdb
+*.pdb.meta
+*.mdb
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+*.apk
+*.aab
+*.app
+*.unitypackage
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+Desktop.ini

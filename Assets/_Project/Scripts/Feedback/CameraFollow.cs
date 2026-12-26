@@ -1,0 +1,18 @@
+using UnityEngine;
+
+// "CameraRig" objesine takılır; hedefi (Player) yumuşakça takip eder.
+// Sarsıntı ayrı bir scriptte (CameraShake) ve child kamerada -> ikisi birbirini bozmaz.
+public class CameraFollow : MonoBehaviour
+{
+    [SerializeField] private Transform target;
+    [SerializeField] private float smoothTime = 0.15f;
+
+    private Vector3 velocity;
+
+    private void LateUpdate()
+    {
+        if (target == null) return;
+        Vector3 desired = new Vector3(target.position.x, target.position.y, transform.position.z);
+        transform.position = Vector3.SmoothDamp(transform.position, desired, ref velocity, smoothTime);
+    }
+}

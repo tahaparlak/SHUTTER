@@ -14,7 +14,7 @@ public class HUDController : MonoBehaviour
     [SerializeField] private RunStats stats;
 
     [Header("Can")]
-    [SerializeField] private Image[] lives;       // ankh simgeleri; zorluğa göre gereken kadarı açılır
+    [SerializeField] private Image[] lives;       // kalp simgeleri; zorluğa göre gereken kadarı açılır
     [SerializeField] private Sprite lifeFull;
     [SerializeField] private Sprite lifeEmpty;
 

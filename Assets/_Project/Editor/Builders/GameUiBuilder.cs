@@ -41,7 +41,7 @@ public static class GameUiBuilder
     // ================================================================ HUD
     private static void Vitals(RectTransform hud, RunStats stats)
     {
-        // Sol üst: can (ankh) ve flaş şarjı
+        // Sol üst: can (kalp) ve flaş şarjı
         RectTransform plate = UiKit.Plate("Vitals", hud, UiKit.TopLeft, new Vector2(28f, -24f), new Vector2(396f, 132f));
         var lives = new Image[7];
         for (int i = 0; i < lives.Length; i++)

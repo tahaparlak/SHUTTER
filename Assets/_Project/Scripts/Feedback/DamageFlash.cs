@@ -1,40 +1,52 @@
 using System.Collections;
 using UnityEngine;
 
-// SpriteRenderer'ları kısa süreliğine başka renge boyar (hasar, stun, saldırı uyarısı).
+// Vurulma geri bildirimi: karakter bir an bembeyaz siluet olur, sonra (oyuncuda) dokunulmazlık boyunca yanıp söner.
 public class DamageFlash : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer[] renderers;
+    [SerializeField] private Material solidMaterial;   // ışıktan etkilenmeyen düz renk
+    [SerializeField] private float solidTime = 0.09f;
 
-    private Color[] originalColors;
+    private Material[] originals;
     private Coroutine routine;
 
     private void Awake()
     {
-        if (renderers == null || renderers.Length == 0)
-            renderers = GetComponentsInChildren<SpriteRenderer>();
-
-        originalColors = new Color[renderers.Length];
-        for (int i = 0; i < renderers.Length; i++) originalColors[i] = renderers[i].color;
+        originals = new Material[renderers.Length];
+        for (int i = 0; i < renderers.Length; i++) originals[i] = renderers[i].sharedMaterial;
     }
 
-    public void Flash(Color color, float duration)
+    public void Hit(float blinkTime)
     {
         if (routine != null) StopCoroutine(routine);
-        routine = StartCoroutine(FlashRoutine(color, duration));
+        Restore();
+        if (isActiveAndEnabled) routine = StartCoroutine(HitRoutine(blinkTime));
     }
 
-    public void ResetColor()
+    private IEnumerator HitRoutine(float blinkTime)
     {
-        if (routine != null) StopCoroutine(routine);
+        foreach (SpriteRenderer r in renderers) r.sharedMaterial = solidMaterial;
+        yield return new WaitForSecondsRealtime(solidTime);
+        for (int i = 0; i < renderers.Length; i++) renderers[i].sharedMaterial = originals[i];
+
+        for (float t = 0f; t < blinkTime; t += Time.deltaTime)
+        {
+            SetAlpha(Mathf.Repeat(t * 9f, 1f) < 0.5f ? 0.35f : 1f);
+            yield return null;
+        }
+        Restore();
+    }
+
+    private void Restore()
+    {
+        for (int i = 0; i < renderers.Length; i++) renderers[i].sharedMaterial = originals[i];
+        SetAlpha(1f);
         routine = null;
-        for (int i = 0; i < renderers.Length; i++) renderers[i].color = originalColors[i];
     }
 
-    private IEnumerator FlashRoutine(Color color, float duration)
+    private void SetAlpha(float a)
     {
-        foreach (SpriteRenderer sr in renderers) sr.color = color;
-        yield return new WaitForSeconds(duration);
-        ResetColor();
+        foreach (SpriteRenderer r in renderers) { Color c = r.color; c.a = a; r.color = c; }
     }
 }

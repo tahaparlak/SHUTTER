@@ -1,16 +1,14 @@
 using UnityEngine;
 
-// Tek seferlik parçacık efektlerini oluşturup iş bitince yok eden küçük yardımcı.
-// (Prototip için yeterli; büyük projede object pooling kullanılır.)
+// Tek seferlik parçacık efektlerini havuzdan çıkarıp oynatır; bitince PooledEffect havuza geri koyar.
 public static class EffectSpawner
 {
-    public static void Spawn(ParticleSystem prefab, Vector3 position)
+    public static ParticleSystem Spawn(ParticleSystem prefab, Vector3 position, float angle = 0f)
     {
-        if (prefab == null) return;
-
-        ParticleSystem instance = Object.Instantiate(prefab, position, Quaternion.identity);
-        instance.Play();
-        ParticleSystem.MainModule main = instance.main;
-        Object.Destroy(instance.gameObject, main.duration + main.startLifetime.constantMax);
+        if (prefab == null) return null;
+        ParticleSystem effect = PrefabPool.Get(prefab, position, Quaternion.Euler(0f, 0f, angle));
+        effect.Clear(true);
+        effect.Play(true);
+        return effect;
     }
 }

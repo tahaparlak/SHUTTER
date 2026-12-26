@@ -2,14 +2,12 @@ using System;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-// "Karanlık müze" modu: global 2D ışığı kısar; DarkModeLight'lı nokta ışıklar (oyuncu, mangal, göz parıltısı...)
-// yalnızca bu modda yanar. Ayarlar menüsünden açılıp kapanır, tercih PlayerPrefs'te saklanır.
-// Mod kapalıyken global ışık tam beyaz olur -> görünüm eski (aydınlık) hâline döner.
-// Global ışık çalışma anında oluşturulur (editörde iki bölüm sahnesi aynı anda açıkken "çift global ışık" hatası olmasın).
+// "Karanlık müze" modu: genel ışık kısılır; mangal, fener ve ay ışığı gibi nokta ışıklar öne çıkar.
+// Kapalıyken müze aydınlıktır (erişilebilirlik için). Tercih PlayerPrefs'te saklanır.
+// Genel ışık çalışma anında oluşturulur (editörde iki sahne birden açıkken "çift global ışık" hatası olmasın).
 public class MuseumLighting : MonoBehaviour
 {
     private const string PrefKey = "shutter.darkMuseum";
-
     public static event Action<bool> OnChanged;
 
     public static bool DarkMode
@@ -23,8 +21,10 @@ public class MuseumLighting : MonoBehaviour
         }
     }
 
-    [SerializeField] private float darkIntensity = 0.11f;
-    [SerializeField] private Color darkColor = new Color(0.55f, 0.6f, 0.85f); // soğuk ay ışığı tonu
+    [SerializeField] private float darkIntensity = 0.27f;
+    [SerializeField] private Color darkColor = new Color(0.36f, 0.5f, 0.95f); // soğuk ay ışığı tonu
+    [SerializeField] private float brightIntensity = 0.85f;
+    [SerializeField] private Color brightColor = new Color(1f, 0.95f, 0.86f);
 
     private Light2D globalLight;
 
@@ -44,8 +44,10 @@ public class MuseumLighting : MonoBehaviour
 
     private void Apply(bool dark)
     {
-        if (globalLight == null) return;
-        globalLight.intensity = dark ? darkIntensity : 1f;
-        globalLight.color = dark ? darkColor : Color.white;
+        globalLight.intensity = dark ? darkIntensity : brightIntensity;
+        globalLight.color = dark ? darkColor : brightColor;
     }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => OnChanged = null;
 }

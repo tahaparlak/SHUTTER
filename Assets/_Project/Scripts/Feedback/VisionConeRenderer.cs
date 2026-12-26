@@ -1,61 +1,52 @@
 using UnityEngine;
 
-// Düşmanın görüş alanını LineRenderer ile çizer. Işınlar duvarlarda kesilir,
-// böylece oyuncu "nereden görünmez olduğunu" ekranda okuyabilir. Renk FSM durumuna göre değişir.
-[RequireComponent(typeof(LineRenderer))]
+// Düşmanın görüş alanını yerde yarı saydam koni olarak çizer. Işınlar duvarda kesildiği için oyuncu
+// nerede görünmez olduğunu okuyabilir. Renk, fark etme düzeyiyle altından kırmızıya döner.
+[RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class VisionConeRenderer : MonoBehaviour
 {
-    public enum Mode { Calm, Alert, Disabled }
+    [SerializeField] private EnemyBase enemy;
+    [SerializeField] private int rayCount = 32;
+    [SerializeField] private int sortingOrder = -10;
+    [SerializeField] private Color calmColor = new Color(1f, 0.86f, 0.5f, 0.16f);
+    [SerializeField] private Color suspiciousColor = new Color(1f, 0.6f, 0.1f, 0.3f);
+    [SerializeField] private Color hostileColor = new Color(1f, 0.15f, 0.08f, 0.34f);
 
-    [SerializeField] private int rayCount = 24;
-    [SerializeField] private Color calmColor = new Color(1f, 1f, 1f, 0.35f);
-    [SerializeField] private Color alertColor = new Color(1f, 0.2f, 0.2f, 0.8f);
-
-    private LineRenderer line;
-    private EnemyBase enemy;
-    private Vector3[] points;
+    private ConeMesh cone;
+    private MeshRenderer meshRenderer;
+    private Color color;
+    private Camera cam;
 
     private void Awake()
     {
-        line = GetComponent<LineRenderer>();
-        enemy = GetComponentInParent<EnemyBase>();
-        line.useWorldSpace = true;
-        line.loop = true;
-        points = new Vector3[rayCount + 2];
-        line.positionCount = points.Length;
-        SetMode(Mode.Calm);
+        cone = new ConeMesh("VisionCone", rayCount);
+        GetComponent<MeshFilter>().sharedMesh = cone.Mesh;
+        meshRenderer = GetComponent<MeshRenderer>();
+        meshRenderer.sortingOrder = sortingOrder;
+        color = calmColor;
+        cam = Camera.main;
     }
 
-    public void SetMode(Mode mode)
-    {
-        line.enabled = mode != Mode.Disabled;
-        Color c = mode == Mode.Alert ? alertColor : calmColor;
-        line.startColor = c;
-        line.endColor = c;
-    }
+    private void OnDestroy() => Destroy(cone.Mesh);
 
     private void LateUpdate()
     {
-        if (!line.enabled || enemy == null || enemy.Data == null) return;
+        // Ekranın çok uzağındaki düşman için ışın atma (performans).
+        bool near = cam == null || Vector2.Distance(cam.transform.position, enemy.transform.position) <
+                    cam.orthographicSize * cam.aspect + enemy.Data.viewDistance + 1f;
+        meshRenderer.enabled = near && enemy.Threat != ThreatLevel.Disabled;
+        if (!meshRenderer.enabled) return;
 
-        Vector2 origin = enemy.transform.position;
+        Color wanted = enemy.Threat == ThreatLevel.Hostile ? hostileColor
+            : enemy.Threat == ThreatLevel.Suspicious ? suspiciousColor
+            : Color.Lerp(calmColor, suspiciousColor, enemy.Senses.Awareness * 2f);
+        color = Color.Lerp(color, wanted, 1f - Mathf.Exp(-8f * Time.deltaTime));
+        Color far = color;
+        far.a *= 0.1f;
+
         Vector2 facing = enemy.Mover.Facing;
-        float viewDistance = enemy.Data.viewDistance;
-        float viewAngle = enemy.Data.viewAngle;
-        LayerMask obstacles = enemy.Senses.ObstacleMask;
-
-        float baseAngle = Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg;
-        points[0] = origin;
-
-        for (int i = 0; i <= rayCount; i++)
-        {
-            float angle = baseAngle - viewAngle * 0.5f + viewAngle * i / rayCount;
-            Vector2 dir = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
-
-            RaycastHit2D hit = Physics2D.Raycast(origin, dir, viewDistance, obstacles);
-            points[i + 1] = hit.collider != null ? (Vector3)hit.point : (Vector3)(origin + dir * viewDistance);
-        }
-
-        line.SetPositions(points);
+        transform.rotation = Quaternion.identity;
+        cone.Build(transform.position, Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg, enemy.Data.viewAngle, 0.25f,
+            enemy.Data.viewDistance, enemy.Senses.ObstacleMask, color, far);
     }
 }

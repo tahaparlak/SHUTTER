@@ -387,7 +387,7 @@ MonoBehaviour:
   m_InstanceId: 0
   m_ShadowShape2DComponent: {fileID: 3915235719394832123}
   m_ShadowShape2DProvider:
-    rid: 5896334007210344576
+    rid: 5896334007210344601
   m_ShadowCastingSource: 1
   m_ShadowMesh:
     m_Mesh: {fileID: 0}
@@ -407,7 +407,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 5896334007210344576
+    - rid: 5896334007210344601
       type: {class: ShadowShape2DProvider_Collider2D, ns: UnityEngine.Rendering.Universal,
         asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data: 

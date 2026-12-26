@@ -44,8 +44,8 @@ public class StealthMeter : MonoBehaviour
         if (text != shownLabel) label.text = shownLabel = text;
         label.color = worst == ThreatLevel.Hostile ? spottedColor : worst == ThreatLevel.Suspicious ? suspectColor : eye.color;
 
-        Color edge = spottedColor;
-        edge.a = Mathf.Clamp01(MusicPlayer.Danger - 0.3f) * (0.13f + 0.035f * Mathf.Sin(Time.time * 5f));
-        dangerEdge.color = edge;
+        // Koyu kırmızı, ekran kenarında nabız gibi atan ışıma
+        float danger = Mathf.Clamp01(MusicPlayer.Danger - 0.3f);
+        dangerEdge.color = new Color(0.5f, 0.02f, 0.03f, danger * (0.2f + 0.05f * Mathf.Sin(Time.time * 5f)));
     }
 }

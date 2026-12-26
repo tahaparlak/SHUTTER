@@ -78,6 +78,7 @@ public static class PrefabBuilder
         rb.mass = mass;
         rb.freezeRotation = true;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        rb.sleepMode = RigidbodySleepMode2D.NeverSleep; // uyuyan gövde OnTriggerStay almaz: dikende kıpırdamadan duran hasar görmezdi
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         rb.sharedMaterial = slippery;
         go.AddComponent<CircleCollider2D>().radius = radius;

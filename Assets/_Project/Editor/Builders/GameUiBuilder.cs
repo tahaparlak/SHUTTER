@@ -189,7 +189,7 @@ public static class GameUiBuilder
     private static UIScreen GameOver(Transform canvas, GameScreens screens, RunStats stats)
     {
         UIScreen s = UiKit.Screen("GameOver", canvas, new Color(0.06f, 0.004f, 0.004f, 0.8f));
-        UiKit.Stretch("RedEdge", s.transform).Paint(UiKit.Art("EdgeGlow"), new Color(0.75f, 0.05f, 0.02f, 0.28f), true);
+        UiKit.Stretch("RedEdge", s.transform).Paint(UiKit.Art("EdgeGlow"), new Color(0.42f, 0.02f, 0.02f, 0.34f), true);
         RectTransform w = UiKit.Box("Window", s.transform, UiKit.Center, Vector2.zero, new Vector2(1200f, 760f));
         UiKit.Icon("Skull", w, UiKit.Art("IconSkull"), UiKit.Top, new Vector2(0f, -10f), 130f, Kit.Hex("E8D8C0"));
         TMP_Text title = UiKit.Heading(w, "LANET SENİ YAKALADI", 92f, new Vector2(0f, -150f));

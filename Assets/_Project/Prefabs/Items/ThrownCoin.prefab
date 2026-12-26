@@ -50,7 +50,7 @@ MonoBehaviour:
   coinRenderer: {fileID: 6842704729206620987}
   speed: 11
   arcHeight: 1.1
-  noiseRadius: 6.5
+  noiseRadius: 8
   lifetime: 5
 --- !u!1 &5886642836510171328
 GameObject:

@@ -7,7 +7,7 @@ public class ThrownCoin : MonoBehaviour
     [SerializeField] private SpriteRenderer coinRenderer;
     [SerializeField] private float speed = 11f;
     [SerializeField] private float arcHeight = 1.1f;
-    [SerializeField] private float noiseRadius = 6.5f;
+    [SerializeField] private float noiseRadius = 8f;
     [SerializeField] private float lifetime = 5f;
 
     private Vector2 from, to;

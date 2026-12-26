@@ -45,7 +45,7 @@ public class WinPanel : MonoBehaviour, IPointerClickHandler
         subtitle.text = SceneFlow.IsEndless ? $"Toplam puan: {TurkishText.Score(GameSession.EndlessScore)}. Kapının ardında yeni bir salon var."
             : last ? "Son emanet de yerine döndü. Firavun huzura kavuştu, müze yeniden sessiz."
             : "Firavun Kapısı aralandı. Gece daha bitmedi.";
-        nextLabel.text = SceneFlow.IsEndless ? "SONRAKİ SALON" : last ? "ANA MENÜ" : "SONRAKİ BÖLÜM";
+        nextLabel.text = SceneFlow.IsEndless ? "SONRAKİ SALON" : last ? "SONSUZ GECE" : "SONRAKİ BÖLÜM";
 
         rowDetails[0].text = $"{inventory.Collected}/{inventory.Total}";
         rowDetails[1].text = TurkishText.Time(stats.Elapsed);

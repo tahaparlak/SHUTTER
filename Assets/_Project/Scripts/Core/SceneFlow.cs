@@ -60,7 +60,7 @@ public static class SceneFlow
             Load(GameConfig.Instance.endless.sceneName);
         }
         else if (HasNextLevel) PlayLevel(CurrentLevelIndex + 1);
-        else GoToMenu();
+        else PlayEndless(); // hikâye bitti: gece rastgele salonlarda sürer
     }
 
     private static void Load(string sceneName)

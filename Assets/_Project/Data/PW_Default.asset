@@ -15,16 +15,27 @@ MonoBehaviour:
   patrolSpeed: 1.5
   patrolWaitTime: 1.2
   patrolRadius: 4
-  viewDistance: 6
-  viewAngle: 90
+  viewDistance: 6.5
+  viewAngle: 95
   proximityRadius: 1.2
+  detectionTime: 0.95
   loseSightTime: 2.5
+  hearing: 0.7
+  investigateSpeed: 2.2
+  lookAroundTime: 2.2
+  searchTime: 7
+  searchRadius: 3.5
+  alertRadius: 6
   repathInterval: 0.35
   combatMoveSpeed: 2.2
   preferredDistance: 5
-  fireCooldown: 1.4
+  fireCooldown: 1.7
+  castTime: 0.45
   projectileSpeed: 6
   projectileDamage: 1
+  projectilesPerShot: 1
+  spreadAngle: 16
+  aimPrediction: 0.3
   tooCloseDistance: 2.2
   fleeSpeed: 4
   fleeDistance: 6

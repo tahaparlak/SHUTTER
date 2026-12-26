@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 824c437b1a7667a428182e9baa1842e3, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: Shutter.Runtime::GameConfig
+  levels:
+  - sceneName: Level01
+    title: Firavunun Salonu
+    story: "Kay\u0131p emanetler gece yar\u0131s\u0131 uyand\u0131. Muhaf\u0131zlar
+      ta\u015F de\u011Fil art\u0131k; \u0131\u015F\u0131\u011F\u0131n tek silah\u0131n."
+    parTime: 150
+  - sceneName: Level02
+    title: Lanetli Kanat
+    story: "Kap\u0131lar \u0131\u015F\u0131kla m\xFCh\xFCrl\xFC, koridorlar dikenli.
+      Burada kimse eskisi kadar yava\u015F de\u011Fil."
+    parTime: 210
+  - sceneName: Level03
+    title: "Horus'un G\xF6z\xFC"
+    story: "En dipteki salonda heykeller bekliyor. Onlara bakt\u0131\u011F\u0131n
+      s\xFCrece g\xFCvendesin."
+    parTime: 270
+  endless:
+    sceneName: Endless
+    title: Sonsuz Gece
+    story: "M\xFCze her gece kendini yeniden kuruyor. Ne kadar derine inebilirsin?"
+    parTime: 180
+  difficulties:
+  - {fileID: 11400000, guid: 401c211af6b1b854e8f82110f1d296ae, type: 2}
+  - {fileID: 11400000, guid: 307320eb424e97a4b8752b154534a698, type: 2}
+  - {fileID: 11400000, guid: c0e58ca4411bc5a40aba0a2d23e683ad, type: 2}
+  persistentSystems: {fileID: 5847655546580082514, guid: 277f4024c5a33a542820ea2254f98d62,
+    type: 3}

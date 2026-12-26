@@ -16,13 +16,20 @@ MonoBehaviour:
   patrolWaitTime: 1.2
   patrolRadius: 4
   viewDistance: 6
-  viewAngle: 90
+  viewAngle: 85
   proximityRadius: 1.2
+  detectionTime: 0.85
   loseSightTime: 2.5
+  hearing: 1
+  investigateSpeed: 2.3
+  lookAroundTime: 2.2
+  searchTime: 6.5
+  searchRadius: 3.5
+  alertRadius: 6
   repathInterval: 0.35
-  chaseSpeed: 3.2
-  attackRange: 1
-  attackWindup: 0.35
+  chaseSpeed: 3.5
+  attackRange: 1.05
+  attackWindup: 0.38
   attackCooldown: 0.8
   attackDamage: 1
-  stunDuration: 2.5
+  stunDuration: 2.8

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4b0a59a52bb1224784ec086aa619476, type: 3}
+  m_Name: Difficulty_Zor
+  m_EditorClassIdentifier: Shutter.Runtime::DifficultyProfile
+  displayName: ZOR
+  description: "Keskin g\xF6zl\xFC, h\u0131zl\u0131 ve \xE7abuk ay\u0131lan d\xFC\u015Fmanlar.
+    \xDC\xE7 can."
+  color: {r: 1, g: 0.41568628, b: 0.2901961, a: 1}
+  playerHealth: 3
+  startCoins: 2
+  flashRecharge: 1.2
+  detection: 1.45
+  enemySpeed: 1.12
+  stunTime: 0.75
+  scoreMultiplier: 1.6

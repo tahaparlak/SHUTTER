@@ -12,6 +12,7 @@ public static class PrefabBuilder
 {
     private const int GroundOrder = -16, ShadowOrder = -12, ObjectOrder = 10;
     private const float FootY = -0.25f; // karakterin ayakları, çarpışma merkezinin bu kadar altında
+    public const float PlayerScale = 0.85f; // 1 birimlik koridorda baş duvara taşmasın
 
     private static readonly Color Fire = Kit.Hex("FF9A3D"), Gold = Kit.Hex("FFD36B"), Teal = Kit.Hex("5BFFE0"), Moon = Kit.Hex("9CC4FF");
     private static PhysicsMaterial2D slippery;
@@ -97,6 +98,21 @@ public static class PrefabBuilder
         return go.transform;
     }
 
+    // Baş ve gövde duvarın üstüne çizilmesin (yalnızca görüntü)
+    public static void KeepOffWalls(GameObject go, float headHeight, params Transform[] parts) =>
+        go.AddComponent<KeepOffWall>().Set("parts", parts).Set("headHeight", headHeight).Set("wallMask", Kit.Mask(Kit.LayerWall));
+
+    // Oyuncunun duvarlara çarpan gövdesi: ayaktan omuza kadar sarar. Tek karelik koridora (1 birim) sığacak boydadır.
+    // Yalnızca Wall katmanıyla çarpışır; hasar ve toplama hâlâ ayaktaki küçük daireyi kullanır.
+    public static void WallBody(Transform player)
+    {
+        var body = Kit.New("WallBody", player).AddComponent<CapsuleCollider2D>();
+        body.size = new Vector2(0.8f, 0.94f);
+        body.offset = new Vector2(0f, 0.2f);
+        body.includeLayers = Kit.Mask(Kit.LayerWall);
+        body.excludeLayers = ~Kit.Mask(Kit.LayerWall);
+    }
+
     private static CharacterVisual Body(Transform group, string sheet, AnimatorController controller, float referenceSpeed, float clipWindup)
     {
         SpriteRenderer r = Kit.Sprite("Body", group, ArtImporter.All("Characters/" + sheet)[0], EffectBuilder.Lit, 0);
@@ -113,6 +129,8 @@ public static class PrefabBuilder
         GameObject go = CharacterRoot("Player", Kit.LayerPlayer, 1f, 0.28f);
         go.tag = "Player";
         Transform group = Group(go.transform, FootY);
+        group.localScale = Vector3.one * PlayerScale;
+        WallBody(go.transform);
         CharacterVisual visual = Body(group, "Player", AnimationBuilder.Player(), 4.8f, 0.3f);
         var body = visual.GetComponent<SpriteRenderer>();
         SpriteRenderer camera = Kit.Sprite("Camera", group, ArtImporter.One("Props/Camera"), EffectBuilder.Lit, 1, new Vector3(0.3f, 0.74f, 0f), 0.52f);
@@ -149,6 +167,7 @@ public static class PrefabBuilder
         flashLight.gameObject.AddComponent<FlashLight>().Set("flashCamera", flash).Set("peakIntensity", 3.4f);
         Light2D flashFill = EffectBuilder.Point("FlashFill", go.transform, Vector3.zero, Kit.Hex("DDE8FF"), 0f, 6f, true, false);
         flashFill.gameObject.AddComponent<FlashLight>().Set("flashCamera", flash).Set("peakIntensity", 0.9f).Set("fadeTime", 0.6f);
+        KeepOffWalls(go, 1f, group, go.transform.Find("Shadow"), pivot);
 
         go.AddComponent<PlayerHealth>().Set("damageFlash", Flash(go, body, camera)).Set("hitParticlesPrefab", EffectBuilder.Hit);
         PlayerInventory inventory = go.AddComponent<PlayerInventory>();
@@ -235,6 +254,7 @@ public static class PrefabBuilder
         Transform group = Group(go.transform, FootY);
         visual = Body(group, sheet, controller, referenceSpeed, 0.29f);
         flash = Flash(go, visual.GetComponent<SpriteRenderer>());
+        KeepOffWalls(go, 1.4f, group, go.transform.Find("Shadow"));
         go.AddComponent<EnemyPathFollower>().Set("obstacleMask", Kit.Mask(Kit.LayerWall, Kit.LayerLowProp));
         go.AddComponent<EnemySenses>().Set("obstacleMask", Kit.Mask(Kit.LayerWall));
         EffectBuilder.Point("EyeGlow", go.transform, new Vector3(0f, 0.75f, 0f), glow, 0.75f, 1.5f);

@@ -171,6 +171,7 @@ GameObject:
   - component: {fileID: 5234633939388387259}
   - component: {fileID: 3741469747664278755}
   - component: {fileID: 7970334866562831402}
+  - component: {fileID: 6037368176722578316}
   m_Layer: 7
   m_Name: HorusSentinel
   m_TagString: Untagged
@@ -329,6 +330,28 @@ MonoBehaviour:
   flashedParticlesPrefab: {fileID: 3079970535309878461, guid: 6232681d3c5573144a6723ec5df10b2a,
     type: 3}
   data: {fileID: 11400000, guid: 2b5b6734c99914c43b03c4cf794387d4, type: 2}
+--- !u!114 &6037368176722578316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2909129927007501675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7867f8e2fb5394641928425548f6201d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shutter.Runtime::KeepOffWall
+  parts:
+  - {fileID: 4793859697997947960}
+  - {fileID: 9101545830577993298}
+  headHeight: 1.4
+  footDepth: 0.62
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 256
+  castRadius: 0.2
+  smoothSpeed: 7
 --- !u!1 &3345548398134672411
 GameObject:
   m_ObjectHideFlags: 0

@@ -601,6 +601,7 @@ GameObject:
   - component: {fileID: 3123425714908805215}
   - component: {fileID: 1319158237775585736}
   - component: {fileID: 8902220033297150362}
+  - component: {fileID: 5871656295576667769}
   m_Layer: 7
   m_Name: ShadowGuard_Elite
   m_TagString: Untagged
@@ -760,3 +761,25 @@ MonoBehaviour:
   flashedParticlesPrefab: {fileID: 3079970535309878461, guid: 6232681d3c5573144a6723ec5df10b2a,
     type: 3}
   data: {fileID: 11400000, guid: 1d46d1deb22a30f41aff3f96f239b4b5, type: 2}
+--- !u!114 &5871656295576667769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8589380066947588983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7867f8e2fb5394641928425548f6201d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Shutter.Runtime::KeepOffWall
+  parts:
+  - {fileID: 9063270486767734957}
+  - {fileID: 4244082785322185257}
+  headHeight: 1.4
+  footDepth: 0.62
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 256
+  castRadius: 0.2
+  smoothSpeed: 7

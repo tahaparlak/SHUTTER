@@ -23,7 +23,7 @@ flaş muhafızları sersemletir, mühürlü kapıları açar, mermileri havada y
 2. `Assets/_Project/Scenes/MainMenu.unity` sahnesini aç ve Play'e bas.
 3. Windows sürümü almak için: `SHUTTER > 4 - Windows Build Al` (çıktı: `Builds/Windows/`).
 
-Testler: `Window > General > Test Runner > EditMode > Run All` (32 test).
+Testler: `Window > General > Test Runner > EditMode > Run All` (37 test).
 
 ## Kontroller
 

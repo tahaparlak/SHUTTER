@@ -52,6 +52,25 @@ public class LevelTests
     }
 
     [Test]
+    public void Oyuncu_DuvarGovdesiTekKarelikKoridoraSigar()
+    {
+        var go = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Characters/Player.prefab");
+        var body = go.GetComponentInChildren<CapsuleCollider2D>();
+        Assert.Less(body.size.x, 1f);
+        Assert.Less(body.size.y, 1f);
+        Assert.AreEqual(1 << LayerMask.NameToLayer("Wall"), body.includeLayers.value);
+        Assert.AreEqual(~(1 << LayerMask.NameToLayer("Wall")), body.excludeLayers.value);
+    }
+
+    // (üst boşluk, alt boşluk) -> görselin aşağı kayması; baş 1, ayak 0,5
+    [TestCase(5f, 5f, 0f)]        // açık alan: kaymaz
+    [TestCase(0.7f, 5f, 0.3f)]    // üst duvara yaslı: aşağı
+    [TestCase(5f, 0.3f, -0.2f)]   // alt duvara yaslı: yukarı
+    [TestCase(0.7f, 0.3f, 0.05f)] // dar koridor: ortala
+    public void Gorsel_DuvardanUzakDurur(float up, float down, float expected) =>
+        Assert.AreEqual(expected, KeepOffWall.ShiftDown(up, down, 1f, 0.5f), 0.001f);
+
+    [Test]
     public void Dogrulayici_AcikSiniriBulur()
     {
         Assert.IsTrue(LevelValidator.Validate(new[] { "#####", "#PRE.", "#####" }).Any(e => e.StartsWith("Sınır açık")));

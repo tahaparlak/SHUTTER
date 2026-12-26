@@ -1,10 +1,13 @@
 using UnityEngine;
 
-// Toplanması gereken antik obje. Sahnedeki aktif Relic sayısı statik sayaçla tutulur,
+// Toplanması gereken emanet. Sahnedeki aktif emanet sayısı statik sayaçla tutulur,
 // PlayerInventory toplam hedefi buradan alır.
 public class Relic : Pickup
 {
+    [SerializeField] private SpriteRenderer spriteRenderer;
+
     public static int ActiveCount { get; private set; }
+    public Sprite Sprite => spriteRenderer.sprite;
 
     private void OnEnable() => ActiveCount++;
     private void OnDisable() => ActiveCount--;
@@ -12,8 +15,12 @@ public class Relic : Pickup
     protected override bool TryCollect(GameObject player)
     {
         if (!player.TryGetComponent(out PlayerInventory inventory)) return false;
-        inventory.AddRelic();
+        inventory.AddRelic(Sprite);
         Sfx.Play(SfxId.RelicCollect);
+        GameEvents.RaiseRelicCollected(this);
         return true;
     }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => ActiveCount = 0;
 }

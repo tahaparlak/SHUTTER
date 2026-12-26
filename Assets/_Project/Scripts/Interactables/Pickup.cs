@@ -6,32 +6,35 @@ using UnityEngine;
 public abstract class Pickup : MonoBehaviour
 {
     [SerializeField] private ParticleSystem collectEffectPrefab;
-    [SerializeField] private float pulseSpeed = 3f;
-    [SerializeField] private float pulseAmount = 0.08f;
+    [SerializeField] private Transform visual;          // gölge yerde kalırken yalnızca görsel süzülür
+    [SerializeField] private float bobHeight = 0.09f;
+    [SerializeField] private float bobSpeed = 2.4f;
 
-    private Vector3 baseScale;
+    private Vector3 basePosition;
+    private float phase;
 
     protected virtual void Awake()
     {
-        baseScale = transform.localScale;
+        if (visual != null) basePosition = visual.localPosition;
+        phase = transform.position.x * 1.7f + transform.position.y; // hepsi aynı anda inip kalkmasın
     }
 
-    // Hafif "nefes alma" animasyonu -> obje canlı ve dikkat çekici durur
     private void Update()
     {
-        float s = 1f + Mathf.Sin(Time.time * pulseSpeed) * pulseAmount;
-        transform.localScale = baseScale * s;
+        if (visual == null) return;
+        float t = Time.time * bobSpeed + phase;
+        visual.localPosition = basePosition + new Vector3(0f, Mathf.Sin(t) * bobHeight, 0f);
+        visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 0.6f) * 4f);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Player")) return;
+        if (!GameStateManager.IsPlaying || !other.CompareTag("Player")) return;
         if (!TryCollect(other.gameObject)) return;
-
         EffectSpawner.Spawn(collectEffectPrefab, transform.position);
         Destroy(gameObject);
     }
 
-    // Alt sınıf ne olacağını belirler. false dönerse obje yerinde kalır (ör. pil doluyken).
+    // Alt sınıf ne olacağını belirler. false dönerse obje yerinde kalır (ör. şarj doluyken).
     protected abstract bool TryCollect(GameObject player);
 }

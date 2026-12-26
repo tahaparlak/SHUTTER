@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Ana mekanik: flaş. Şarj harcar, cooldown'u vardır.
+// Ana mekanik: flaş. Şarj harcar, bekleme süresi vardır, sesi düşmanları çeker.
 // Koni içindeki ve görüş hattında olan IFlashable hedefleri tetikler.
 public class FlashCamera : MonoBehaviour
 {
@@ -9,56 +9,52 @@ public class FlashCamera : MonoBehaviour
     [SerializeField] private PlayerAim aim;
     [SerializeField] private FlashVisual flashVisual;
 
-    [Header("Charge")]
+    [Header("Şarj")]
     [SerializeField] private float maxCharge = 100f;
     [SerializeField] private float flashCost = 25f;
-    [SerializeField] private float passiveRechargePerSecond = 2f; // pil yoksa bile kilitlenmemek için
     [SerializeField] private float cooldown = 0.8f;
+    [Tooltip("Bekleme bitmeden hemen önce basılırsa flaş hazır olunca kendiliğinden patlar (akıcı kontrol).")]
+    [SerializeField] private float inputBuffer = 0.18f;
 
-    [Header("Cone")]
+    [Header("Koni")]
     [SerializeField] private float range = 6f;
     [SerializeField, Range(10f, 180f)] private float coneAngle = 60f;
-    [SerializeField] private LayerMask targetMask;   // Enemy + Wall (kapılar Wall layer'ında)
+    [SerializeField] private LayerMask targetMask;   // Enemy + Wall (kapılar) + Projectile
     [SerializeField] private LayerMask obstacleMask; // Wall
+    [SerializeField] private float noiseRadius = 7f; // deklanşör sesi
 
-    public event Action<float, float> OnChargeChanged; // (current, max)
+    public event Action<float, float> OnChargeChanged; // (şimdiki, en çok)
     public event Action OnFlashFired;
     public event Action OnFlashFailed;                 // şarj yetmedi
 
     public bool IsFull => charge >= maxCharge;
+    public float FlashCost => flashCost;
+    public float MaxCharge => maxCharge;
 
-    private float charge;
-    private float cooldownTimer;
+    private static readonly Collider2D[] Hits = new Collider2D[48]; // her flaşta yeni dizi ayırmamak için
+    private float charge, cooldownTimer, bufferTimer;
 
-    private void Awake()
-    {
-        charge = maxCharge;
-    }
-
+    private void Awake() => charge = maxCharge;
     private void OnEnable() => input.OnFlashPressed += TryFlash;
     private void OnDisable() => input.OnFlashPressed -= TryFlash;
-
-    private void Start()
-    {
-        OnChargeChanged?.Invoke(charge, maxCharge);
-    }
+    private void Start() => OnChargeChanged?.Invoke(charge, maxCharge);
 
     private void Update()
     {
         if (!GameStateManager.IsPlaying) return;
-
-        if (cooldownTimer > 0f) cooldownTimer -= Time.deltaTime;
-
-        if (passiveRechargePerSecond > 0f && charge < maxCharge)
-            SetCharge(charge + passiveRechargePerSecond * Time.deltaTime);
+        cooldownTimer -= Time.deltaTime;
+        bufferTimer -= Time.deltaTime;
+        if (bufferTimer > 0f && cooldownTimer <= 0f) TryFlash();
+        if (charge < maxCharge) SetCharge(charge + GameSession.Difficulty.flashRecharge * Time.deltaTime);
     }
 
     public void AddCharge(float amount) => SetCharge(charge + amount);
 
-    private void TryFlash()
+    public void TryFlash()
     {
-        if (!GameStateManager.IsPlaying || cooldownTimer > 0f) return;
-
+        if (!GameStateManager.IsPlaying) return;
+        if (cooldownTimer > 0f) { bufferTimer = inputBuffer; return; }
+        bufferTimer = 0f;
         if (charge < flashCost)
         {
             OnFlashFailed?.Invoke();
@@ -68,34 +64,39 @@ public class FlashCamera : MonoBehaviour
 
         SetCharge(charge - flashCost);
         cooldownTimer = cooldown;
-
-        // Mantık oyuncunun merkezinden hesaplanır (lens duvara değiyorsa raycast duvarın içinden başlamasın),
-        // görsel koni ise lensten çıkar.
-        HitTargetsInCone(transform.position, aim.AimDirection);
+        Sfx.Play(SfxId.Flash);
         if (flashVisual != null) flashVisual.Play(range, coneAngle);
         OnFlashFired?.Invoke();
-        Sfx.Play(SfxId.Flash);
+        // Önce ses: flaştan etkilenen düşman sesi araştırmaya değil, sersemlemeye geçsin.
+        NoiseSystem.Emit(transform.position, noiseRadius, NoiseKind.Flash);
+        GameEvents.RaiseFlashResolved(HitTargetsInCone(transform.position, aim.AimDirection));
     }
 
-    private void HitTargetsInCone(Vector2 origin, Vector2 direction)
+    private int HitTargetsInCone(Vector2 origin, Vector2 direction)
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(origin, range, targetMask);
-        foreach (Collider2D col in hits)
+        var filter = new ContactFilter2D { useLayerMask = true, layerMask = targetMask, useTriggers = true };
+        int count = Physics2D.OverlapCircle(origin, range, filter, Hits);
+        int enemies = 0;
+        for (int i = 0; i < count; i++)
         {
+            Collider2D col = Hits[i];
             if (!col.TryGetComponent(out IFlashable flashable)) continue;
 
             Vector2 toTarget = (Vector2)col.bounds.center - origin;
-
-            // 1) Açı kontrolü: koninin içinde mi? (çok yakındaysa açıya bakma)
-            if (toTarget.magnitude > 0.75f && Vector2.Angle(direction, toTarget) > coneAngle * 0.5f) continue;
-
-            // 2) Görüş hattı: arada duvar var mı? (hedefin kendi collider'ı engel sayılmaz -> kapılar)
+            if (!IsInCone(direction, toTarget, coneAngle)) continue;
+            // Görüş hattı: arada duvar var mı? (hedefin kendi collider'ı engel sayılmaz -> kapılar)
             RaycastHit2D block = Physics2D.Raycast(origin, toTarget.normalized, toTarget.magnitude, obstacleMask);
             if (block.collider != null && block.collider != col) continue;
 
             flashable.OnFlashed(origin);
+            if (flashable is EnemyBase) enemies++;
         }
+        return enemies;
     }
+
+    // Açı kuralı: hedef koninin içinde mi? Dip dibeyse açıya bakılmaz. (birim testli)
+    public static bool IsInCone(Vector2 direction, Vector2 toTarget, float fullAngle) =>
+        toTarget.magnitude <= 0.75f || Vector2.Angle(direction, toTarget) <= fullAngle * 0.5f;
 
     private void SetCharge(float value)
     {

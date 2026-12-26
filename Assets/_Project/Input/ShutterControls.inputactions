@@ -1,150 +1,40 @@
 {
-    "version": 1,
-    "name": "ShutterControls",
-    "maps": [
-        {
-            "name": "Player",
-            "id": "2b0a9928-dd5a-4eec-9016-90cf70dca470",
-            "actions": [
-                {
-                    "name": "Move",
-                    "type": "Value",
-                    "id": "73507752-e136-4aab-a88d-1b793f491143",
-                    "expectedControlType": "Vector2",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": true
-                },
-                {
-                    "name": "Aim",
-                    "type": "Value",
-                    "id": "3b8f85bb-2fb5-4ca0-b8cb-ec0f4635cadf",
-                    "expectedControlType": "Vector2",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": true
-                },
-                {
-                    "name": "Flash",
-                    "type": "Button",
-                    "id": "c150a4d3-ebeb-44a3-9291-ff0236a97576",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "Pause",
-                    "type": "Button",
-                    "id": "234cd123-6c2d-418c-acc1-2f90603f427a",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                }
-            ],
-            "bindings": [
-                {
-                    "name": "WASD",
-                    "id": "814a58bf-b717-4603-8d35-d3e0bbae1623",
-                    "path": "2DVector",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Move",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "up",
-                    "id": "12c9e8e2-7456-408b-8139-4808c55868c7",
-                    "path": "<Keyboard>/w",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Move",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "down",
-                    "id": "014a46b0-3a34-478c-be2b-b86883e2bb98",
-                    "path": "<Keyboard>/s",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Move",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "left",
-                    "id": "194f45ce-0363-4b66-8e46-bdbdb2f40d47",
-                    "path": "<Keyboard>/a",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Move",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "right",
-                    "id": "6eb43475-d434-415f-bfb2-26a17faeaf1a",
-                    "path": "<Keyboard>/d",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Move",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "",
-                    "id": "d0bf4f39-f23b-461b-b01b-df60c1583f55",
-                    "path": "<Pointer>/position",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Aim",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "d26b6f24-d617-4e90-905c-3240d8f9c415",
-                    "path": "<Mouse>/leftButton",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Flash",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "7ebcc917-1b3d-4a2c-b375-580ecee57495",
-                    "path": "<Keyboard>/space",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Flash",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "bf015eaf-cebb-40fb-a465-140ff98b0e9a",
-                    "path": "<Keyboard>/escape",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Pause",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                }
-            ]
-        }
-    ],
-    "controlSchemes": []
-}
+"version":1,"name":"ShutterControls","maps":[{"name":"Player","id":"2b0a9928-dd5a-4eec-9016-90cf70dca470",
+"actions":[
+{"name":"Move","type":"Value","id":"5a7e0001-0000-4000-8000-000000001eef","expectedControlType":"Vector2","processors":"","interactions":"","initialStateCheck":true},
+{"name":"Aim","type":"Value","id":"5a7e0002-0000-4000-8000-000000003dde","expectedControlType":"Vector2","processors":"","interactions":"","initialStateCheck":true},
+{"name":"AimStick","type":"Value","id":"5a7e0003-0000-4000-8000-000000005ccd","expectedControlType":"Vector2","processors":"","interactions":"","initialStateCheck":true},
+{"name":"Sneak","type":"Button","id":"5a7e0004-0000-4000-8000-000000007bbc","expectedControlType":"Button","processors":"","interactions":"","initialStateCheck":false},
+{"name":"Flash","type":"Button","id":"5a7e0005-0000-4000-8000-000000009aab","expectedControlType":"Button","processors":"","interactions":"","initialStateCheck":false},
+{"name":"Throw","type":"Button","id":"5a7e0006-0000-4000-8000-00000000b99a","expectedControlType":"Button","processors":"","interactions":"","initialStateCheck":false},
+{"name":"Lantern","type":"Button","id":"5a7e0007-0000-4000-8000-00000000d889","expectedControlType":"Button","processors":"","interactions":"","initialStateCheck":false},
+{"name":"Pause","type":"Button","id":"5a7e0008-0000-4000-8000-00000000f778","expectedControlType":"Button","processors":"","interactions":"","initialStateCheck":false}],
+"bindings":[
+{"name":"Keys","id":"5a7e0009-0000-4000-8000-000000011667","path":"2DVector","interactions":"","processors":"","groups":"","action":"Move","isComposite":true,"isPartOfComposite":false},
+{"name":"up","id":"5a7e000a-0000-4000-8000-000000013556","path":"<Keyboard>/w","interactions":"","processors":"","groups":"","action":"Move","isComposite":false,"isPartOfComposite":true},
+{"name":"down","id":"5a7e000b-0000-4000-8000-000000015445","path":"<Keyboard>/s","interactions":"","processors":"","groups":"","action":"Move","isComposite":false,"isPartOfComposite":true},
+{"name":"left","id":"5a7e000c-0000-4000-8000-000000017334","path":"<Keyboard>/a","interactions":"","processors":"","groups":"","action":"Move","isComposite":false,"isPartOfComposite":true},
+{"name":"right","id":"5a7e000d-0000-4000-8000-000000019223","path":"<Keyboard>/d","interactions":"","processors":"","groups":"","action":"Move","isComposite":false,"isPartOfComposite":true},
+{"name":"Keys","id":"5a7e000e-0000-4000-8000-00000001b112","path":"2DVector","interactions":"","processors":"","groups":"","action":"Move","isComposite":true,"isPartOfComposite":false},
+{"name":"up","id":"5a7e000f-0000-4000-8000-00000001d001","path":"<Keyboard>/upArrow","interactions":"","processors":"","groups":"","action":"Move","isComposite":false,"isPartOfComposite":true},
+{"name":"down","id":"5a7e0010-0000-4000-8000-00000001eef0","path":"<Keyboard>/downArrow","interactions":"","processors":"","groups":"","action":"Move","isComposite":false,"isPartOfComposite":true},
+{"name":"left","id":"5a7e0011-0000-4000-8000-000000020ddf","path":"<Keyboard>/leftArrow","interactions":"","processors":"","groups":"","action":"Move","isComposite":false,"isPartOfComposite":true},
+{"name":"right","id":"5a7e0012-0000-4000-8000-000000022cce","path":"<Keyboard>/rightArrow","interactions":"","processors":"","groups":"","action":"Move","isComposite":false,"isPartOfComposite":true},
+{"name":"","id":"5a7e0013-0000-4000-8000-000000024bbd","path":"<Gamepad>/leftStick","interactions":"","processors":"StickDeadzone","groups":"","action":"Move","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e0014-0000-4000-8000-000000026aac","path":"<Pointer>/position","interactions":"","processors":"","groups":"","action":"Aim","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e0015-0000-4000-8000-00000002899b","path":"<Gamepad>/rightStick","interactions":"","processors":"StickDeadzone","groups":"","action":"AimStick","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e0016-0000-4000-8000-00000002a88a","path":"<Keyboard>/shift","interactions":"","processors":"","groups":"","action":"Sneak","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e0017-0000-4000-8000-00000002c779","path":"<Keyboard>/ctrl","interactions":"","processors":"","groups":"","action":"Sneak","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e0018-0000-4000-8000-00000002e668","path":"<Gamepad>/leftShoulder","interactions":"","processors":"","groups":"","action":"Sneak","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e0019-0000-4000-8000-000000030557","path":"<Mouse>/leftButton","interactions":"","processors":"","groups":"","action":"Flash","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e001a-0000-4000-8000-000000032446","path":"<Keyboard>/space","interactions":"","processors":"","groups":"","action":"Flash","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e001b-0000-4000-8000-000000034335","path":"<Gamepad>/rightTrigger","interactions":"","processors":"","groups":"","action":"Flash","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e001c-0000-4000-8000-000000036224","path":"<Mouse>/rightButton","interactions":"","processors":"","groups":"","action":"Throw","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e001d-0000-4000-8000-000000038113","path":"<Keyboard>/q","interactions":"","processors":"","groups":"","action":"Throw","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e001e-0000-4000-8000-00000003a002","path":"<Gamepad>/leftTrigger","interactions":"","processors":"","groups":"","action":"Throw","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e001f-0000-4000-8000-00000003bef1","path":"<Keyboard>/f","interactions":"","processors":"","groups":"","action":"Lantern","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e0020-0000-4000-8000-00000003dde0","path":"<Gamepad>/buttonNorth","interactions":"","processors":"","groups":"","action":"Lantern","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e0021-0000-4000-8000-00000003fccf","path":"<Keyboard>/escape","interactions":"","processors":"","groups":"","action":"Pause","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e0022-0000-4000-8000-000000041bbe","path":"<Keyboard>/p","interactions":"","processors":"","groups":"","action":"Pause","isComposite":false,"isPartOfComposite":false},
+{"name":"","id":"5a7e0023-0000-4000-8000-000000043aad","path":"<Gamepad>/start","interactions":"","processors":"","groups":"","action":"Pause","isComposite":false,"isPartOfComposite":false}]}],
+"controlSchemes":[]}

@@ -1,62 +1,71 @@
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-// Çıkış kapısı: tüm Relic'ler toplanmadan kilitlidir (renk ile gösterilir).
-// nextSceneName doluysa sonraki bölüme geçer, boşsa Win ekranını tetikler.
+// Firavun Kapısı: tüm emanetler toplanmadan mühürlüdür. Açılınca portal parlar; oyuncu içine girince bölüm biter.
 [RequireComponent(typeof(Collider2D))]
 public class LevelExit : MonoBehaviour
 {
-    [SerializeField] private PlayerInventory inventory;  // boşsa "Player" tag'inden bulunur
-    [SerializeField] private SpriteRenderer spriteRenderer;
-    [SerializeField] private Light2D exitLight;         // opsiyonel: kapının parıltısı da renk değiştirir
-    [SerializeField] private Color lockedColor = new Color(0.35f, 0.1f, 0.1f);
-    [SerializeField] private Color unlockedColor = new Color(0.3f, 1f, 0.5f);
-    [SerializeField] private string nextSceneName = "";
+    [SerializeField] private SpriteRenderer portal;       // kapının içindeki parıltı
+    [SerializeField] private Light2D exitLight;
+    [SerializeField] private ParticleSystem portalParticles;
+    [SerializeField] private ParticleSystem unlockEffectPrefab;
+    [SerializeField] private Color lockedColor = new Color(0.6f, 0.1f, 0.06f, 0.45f);
+    [SerializeField] private Color unlockedColor = new Color(0.3f, 1f, 0.85f, 0.95f);
+
+    private PlayerInventory inventory;
+    private bool unlocked;
+    private float hintCooldown;
 
     private void Awake()
     {
-        if (inventory == null)
-        {
-            GameObject player = GameObject.FindGameObjectWithTag("Player");
-            if (player != null) inventory = player.GetComponent<PlayerInventory>();
-        }
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null) inventory = player.GetComponent<PlayerInventory>();
+        ApplyLook();
     }
 
-    private void OnEnable()
-    {
-        if (inventory != null) inventory.OnRelicsChanged += HandleRelicsChanged;
-    }
-
-    private void OnDisable()
-    {
-        if (inventory != null) inventory.OnRelicsChanged -= HandleRelicsChanged;
-    }
-
-    private bool wasUnlocked;
+    private void OnEnable() { if (inventory != null) inventory.OnRelicsChanged += HandleRelicsChanged; }
+    private void OnDisable() { if (inventory != null) inventory.OnRelicsChanged -= HandleRelicsChanged; }
 
     private void HandleRelicsChanged(int collected, int total)
     {
-        bool unlocked = collected >= total;
-        if (spriteRenderer != null) spriteRenderer.color = unlocked ? unlockedColor : lockedColor;
-        if (exitLight != null)
+        bool now = collected >= total;
+        if (now && !unlocked && collected > 0)
         {
-            exitLight.color = unlocked ? unlockedColor : lockedColor;
-            exitLight.intensity = unlocked ? 1.6f : 0.6f;
+            Sfx.Play(SfxId.ExitUnlocked);
+            EffectSpawner.Spawn(unlockEffectPrefab, portal.transform.position);
+            GameEvents.ShowHint("Tüm emanetler sende. FİRAVUN KAPISI açıldı!");
         }
-        if (unlocked && !wasUnlocked && collected > 0) Sfx.Play(SfxId.ExitUnlocked);
-        wasUnlocked = unlocked;
+        unlocked = now;
+        ApplyLook();
+    }
+
+    private void ApplyLook()
+    {
+        portal.color = unlocked ? unlockedColor : lockedColor;
+        exitLight.color = unlocked ? unlockedColor : new Color(1f, 0.25f, 0.15f);
+        ParticleSystem.EmissionModule emission = portalParticles.emission;
+        emission.enabled = unlocked;
+    }
+
+    private void Update()
+    {
+        hintCooldown -= Time.deltaTime;
+        float pulse = Mathf.Sin(Time.time * (unlocked ? 3f : 1.4f));
+        exitLight.intensity = unlocked ? 1.7f + pulse * 0.25f : 0.55f + pulse * 0.1f;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Player") || inventory == null || !inventory.HasAllRelics) return;
-        if (GameStateManager.Instance == null) return;
-
-        if (string.IsNullOrEmpty(nextSceneName)) GameStateManager.Instance.TriggerWin();
-        else
+        if (!other.CompareTag("Player") || inventory == null || GameStateManager.Instance == null) return;
+        if (unlocked)
         {
-            Sfx.Play(SfxId.LevelComplete); // SfxPlayer sahneler arası yaşadığı için ses kesilmez
-            GameStateManager.Instance.LoadLevel(nextSceneName);
+            Sfx.Play(SfxId.LevelComplete);
+            GameStateManager.Instance.TriggerWin();
+        }
+        else if (hintCooldown <= 0f)
+        {
+            hintCooldown = 4f;
+            GameEvents.ShowHint($"Kapı mühürlü. Kalan emanet: {inventory.Total - inventory.Collected}");
         }
     }
 }

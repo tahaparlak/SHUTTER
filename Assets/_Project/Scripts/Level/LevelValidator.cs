@@ -21,6 +21,7 @@ public static class LevelValidator
                 char c = rows[y][x];
                 bool border = y == 0 || y == rows.Length - 1 || x == 0 || x == rows[y].Length - 1;
                 if (border && LevelSymbols.IsFloor(c)) errors.Add($"Sınır açık: satır {y + 1}, sütun {x + 1}.");
+                if (c == LevelSymbols.Door && LeadsNowhere(rows, x, y)) errors.Add($"Kapı duvara açılıyor: satır {y + 1}, sütun {x + 1}.");
                 if (c == LevelSymbols.Relic) relics.Add(new Vector2Int(x, y));
                 if (c == LevelSymbols.Player) { if (player != null) errors.Add("Birden fazla P var."); player = new Vector2Int(x, y); }
                 if (c == LevelSymbols.Exit) { if (exit != null) errors.Add("Birden fazla E var."); exit = new Vector2Int(x, y); }
@@ -36,6 +37,13 @@ public static class LevelValidator
         foreach (Vector2Int r in relics)
             if (!reachable.ContainsKey(r)) errors.Add($"Emanete ulaşılamıyor: satır {r.y + 1}, sütun {r.x + 1}.");
         return errors;
+    }
+
+    // Kapı bir yere açılmalı: karşılıklı iki yanı (üst-alt ya da sol-sağ) yürünebilir olmalıdır.
+    private static bool LeadsNowhere(string[] rows, int x, int y)
+    {
+        bool Open(int cx, int cy) => cy >= 0 && cy < rows.Length && cx >= 0 && cx < rows[cy].Length && LevelSymbols.IsWalkable(rows[cy][cx]);
+        return !(Open(x, y - 1) && Open(x, y + 1)) && !(Open(x - 1, y) && Open(x + 1, y));
     }
 
     // Genişlik öncelikli arama (BFS): başlangıçtan ulaşılan her hücre ve adım uzaklığı.

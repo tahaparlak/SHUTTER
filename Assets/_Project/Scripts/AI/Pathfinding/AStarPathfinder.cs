@@ -1,13 +1,14 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Klasik A* algoritması (8 yön). Saf C#, sahneye bağımlı değil; sadece PathGrid'e sorar.
-// f = g (başlangıçtan maliyet) + h (hedefe tahmini maliyet, octile mesafe).
+// A* yol bulma (8 yön). Saf C#: sahneyi bilmez, yalnızca "bu hücre yürünebilir mi?" diye sorar -> test edilebilir.
+//   f = g (başlangıçtan buraya gerçek maliyet) + h (buradan hedefe tahmini maliyet, octile mesafe)
 public static class AStarPathfinder
 {
     private const float StraightCost = 1f;
     private const float DiagonalCost = 1.4142f;
-    private const int MaxIterations = 5000; // güvenlik sınırı
+    private const int MaxIterations = 8000; // güvenlik sınırı
 
     private static readonly Vector2Int[] Directions =
     {
@@ -15,68 +16,59 @@ public static class AStarPathfinder
         new Vector2Int(1, 1), new Vector2Int(1, -1), new Vector2Int(-1, 1), new Vector2Int(-1, -1)
     };
 
-    public static List<Vector2Int> FindPath(PathGrid grid, Vector2Int start, Vector2Int goal)
+    // Her aramada yeni koleksiyon ayırmamak için tekrar kullanılır (Unity ana iş parçacığında çalışır).
+    private static readonly BinaryHeap<Vector2Int> Open = new BinaryHeap<Vector2Int>();
+    private static readonly HashSet<Vector2Int> Closed = new HashSet<Vector2Int>();
+    private static readonly Dictionary<Vector2Int, Vector2Int> CameFrom = new Dictionary<Vector2Int, Vector2Int>();
+    private static readonly Dictionary<Vector2Int, float> G = new Dictionary<Vector2Int, float>();
+
+    public static int LastExpanded { get; private set; } // F1 ekranı için: son aramada açılan hücre sayısı
+
+    public static List<Vector2Int> FindPath(Func<Vector2Int, bool> isWalkable, Vector2Int start, Vector2Int goal)
     {
-        var openList = new List<Vector2Int> { start };
-        var closedSet = new HashSet<Vector2Int>();
-        var cameFrom = new Dictionary<Vector2Int, Vector2Int>();
-        var gScore = new Dictionary<Vector2Int, float> { [start] = 0f };
-        var fScore = new Dictionary<Vector2Int, float> { [start] = Heuristic(start, goal) };
+        Open.Clear(); Closed.Clear(); CameFrom.Clear(); G.Clear();
+        G[start] = 0f;
+        Open.Push(start, Heuristic(start, goal));
 
         int iterations = 0;
-        while (openList.Count > 0 && iterations++ < MaxIterations)
+        while (Open.Count > 0 && iterations++ < MaxIterations)
         {
-            // En düşük f skorlu hücreyi seç (küçük haritada liste yeterli; büyürse PriorityQueue/heap kullanılır)
-            int bestIndex = 0;
-            for (int i = 1; i < openList.Count; i++)
-                if (fScore[openList[i]] < fScore[openList[bestIndex]]) bestIndex = i;
-
-            Vector2Int current = openList[bestIndex];
-            if (current == goal) return Reconstruct(cameFrom, current);
-
-            openList.RemoveAt(bestIndex);
-            closedSet.Add(current);
+            Vector2Int current = Open.Pop();             // f değeri en düşük hücre
+            if (current == goal) { LastExpanded = Closed.Count; return Reconstruct(current); }
+            if (!Closed.Add(current)) continue;          // eski (daha pahalı) kopya: atla
 
             foreach (Vector2Int dir in Directions)
             {
                 Vector2Int next = current + dir;
-                if (closedSet.Contains(next) || !grid.IsWalkable(next)) continue;
+                if (Closed.Contains(next) || !isWalkable(next)) continue;
 
                 bool diagonal = dir.x != 0 && dir.y != 0;
                 // Köşe kesmeyi engelle: çapraz giderken iki yan hücre de boş olmalı
-                if (diagonal && (!grid.IsWalkable(new Vector2Int(current.x + dir.x, current.y)) ||
-                                 !grid.IsWalkable(new Vector2Int(current.x, current.y + dir.y))))
+                if (diagonal && (!isWalkable(new Vector2Int(next.x, current.y)) || !isWalkable(new Vector2Int(current.x, next.y))))
                     continue;
 
-                float tentativeG = gScore[current] + (diagonal ? DiagonalCost : StraightCost);
-                if (gScore.TryGetValue(next, out float oldG) && tentativeG >= oldG) continue;
-
-                cameFrom[next] = current;
-                gScore[next] = tentativeG;
-                fScore[next] = tentativeG + Heuristic(next, goal);
-                if (!openList.Contains(next)) openList.Add(next);
+                float cost = G[current] + (diagonal ? DiagonalCost : StraightCost);
+                if (G.TryGetValue(next, out float known) && cost >= known) continue;
+                CameFrom[next] = current;
+                G[next] = cost;
+                Open.Push(next, cost + Heuristic(next, goal));
             }
         }
-
+        LastExpanded = Closed.Count;
         return null; // yol yok
     }
 
-    // Octile mesafe: 8 yönlü ızgara için doğru (ve aşırı tahmin etmeyen) sezgisel.
-    private static float Heuristic(Vector2Int a, Vector2Int b)
+    // Octile mesafe: 8 yönlü ızgarada gerçeği asla aşmayan tahmin -> bulunan yol en kısadır.
+    public static float Heuristic(Vector2Int a, Vector2Int b)
     {
-        int dx = Mathf.Abs(a.x - b.x);
-        int dy = Mathf.Abs(a.y - b.y);
+        int dx = Mathf.Abs(a.x - b.x), dy = Mathf.Abs(a.y - b.y);
         return StraightCost * (dx + dy) + (DiagonalCost - 2f * StraightCost) * Mathf.Min(dx, dy);
     }
 
-    private static List<Vector2Int> Reconstruct(Dictionary<Vector2Int, Vector2Int> cameFrom, Vector2Int current)
+    private static List<Vector2Int> Reconstruct(Vector2Int current)
     {
         var path = new List<Vector2Int> { current };
-        while (cameFrom.TryGetValue(current, out Vector2Int previous))
-        {
-            current = previous;
-            path.Add(current);
-        }
+        while (CameFrom.TryGetValue(current, out Vector2Int previous)) path.Add(current = previous);
         path.Reverse();
         return path;
     }

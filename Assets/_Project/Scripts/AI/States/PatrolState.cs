@@ -1,53 +1,48 @@
 using UnityEngine;
 
-// İki düşman tipinin ortak kullandığı devriye durumu.
-// Oyuncuyu görünce enemy.OnPlayerSpotted() çağırır; nereye geçileceğine düşman karar verir.
-public class PatrolState : IState
+// Devriye: noktalar arasında yürür. Oyuncuyu göz ucuyla görürse durup o yöne bakar;
+// şüphe eşiğini geçerse bakmaya gider, tam fark ederse saldırır.
+public class PatrolState : EnemyState<EnemyBase>
 {
-    private readonly EnemyBase enemy;
-    private Vector2 currentTarget;
+    private const float NoticeThreshold = 0.12f;
+    private Vector2 target;
     private float waitTimer;
 
-    public string Name => "Devriye";
+    public override string Name => "Devriye";
+    public PatrolState(EnemyBase enemy) : base(enemy) { }
 
-    public PatrolState(EnemyBase enemy)
+    public override void Enter()
     {
-        this.enemy = enemy;
-    }
-
-    public void Enter()
-    {
-        enemy.SetVisionMode(VisionConeRenderer.Mode.Calm);
-        currentTarget = enemy.GetNextPatrolPoint();
+        Enemy.SetThreat(ThreatLevel.Calm);
+        target = Enemy.GetNextPatrolPoint();
         waitTimer = 0f;
     }
 
-    public void Tick()
+    public override void Tick()
     {
-        if (enemy.Senses.CanSeePlayer)
+        EnemySenses senses = Enemy.Senses;
+        if (senses.Awareness >= 1f) { Enemy.SpotPlayer(); return; }
+        if (senses.Awareness >= EnemySenses.SuspicionThreshold && Enemy.Investigate(senses.LastKnownPlayerPosition)) return;
+
+        if (senses.CanSeePlayer && senses.Awareness > NoticeThreshold) // "Orada bir şey mi var?"
         {
-            enemy.OnPlayerSpotted();
+            Enemy.Mover.Stop();
+            Enemy.Mover.LookAt(Enemy.Player.position);
             return;
         }
 
         if (waitTimer > 0f)
         {
             waitTimer -= Time.deltaTime;
-            if (waitTimer <= 0f) currentTarget = enemy.GetNextPatrolPoint();
+            if (waitTimer <= 0f) target = Enemy.GetNextPatrolPoint();
             return;
         }
 
-        enemy.Mover.MoveTo(currentTarget, enemy.Data.patrolSpeed);
-
-        if (enemy.Mover.HasArrived)
-        {
-            enemy.Mover.Stop();
-            waitTimer = enemy.Data.patrolWaitTime;
-        }
+        Enemy.Mover.MoveTo(target, Enemy.Data.patrolSpeed);
+        if (!Enemy.Mover.HasArrived) return;
+        Enemy.Mover.Stop();
+        waitTimer = Enemy.Data.patrolWaitTime;
     }
 
-    public void Exit()
-    {
-        enemy.Mover.Stop();
-    }
+    public override void Exit() => Enemy.Mover.Stop();
 }

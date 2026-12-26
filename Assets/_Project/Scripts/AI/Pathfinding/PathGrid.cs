@@ -112,13 +112,15 @@ public class PathGrid : MonoBehaviour
         if (!TryGetNearestWalkable(WorldToCell(fromWorld), 2, out Vector2Int start)) return null;
         if (!TryGetNearestWalkable(WorldToCell(toWorld), 3, out Vector2Int goal)) return null;
 
-        List<Vector2Int> cells = AStarPathfinder.FindPath(this, start, goal);
+        List<Vector2Int> cells = AStarPathfinder.FindPath(IsWalkable, start, goal);
         if (cells == null) return null;
 
         var points = new List<Vector2>(cells.Count);
         foreach (Vector2Int c in cells) points.Add(CellToWorld(c));
         return points;
     }
+
+    public BoundsInt Bounds => bounds;
 
     private void OnDrawGizmosSelected()
     {

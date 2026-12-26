@@ -1,38 +1,29 @@
 using UnityEngine;
 
-// Flaş yiyince belirli süre donar: hareket etmez, göremez (görüş konisi kapanır).
-public class GuardStunnedState : IState
+// Sersem: flaş yiyince bir süre hareket etmez ve göremez. Kendine gelince oyuncuyu görüyorsa kovalar, yoksa arar.
+public class GuardStunnedState : EnemyState<ShadowGuard>
 {
-    private readonly ShadowGuard guard;
     private float timer;
 
-    public string Name => "Sersem";
+    public override string Name => "Sersem";
+    public GuardStunnedState(ShadowGuard guard) : base(guard) { }
 
-    public GuardStunnedState(ShadowGuard guard)
+    public override void Enter()
     {
-        this.guard = guard;
+        timer = Enemy.GuardData.stunDuration * GameSession.Difficulty.stunTime;
+        Enemy.Mover.Stop();
+        Enemy.SetThreat(ThreatLevel.Disabled);
+        Enemy.Visual.SetStunned(true);
+        Sfx.Play(SfxId.GuardStunned, Enemy.transform.position);
     }
 
-    public void Enter()
-    {
-        timer = guard.GuardData.stunDuration;
-        guard.Mover.Stop();
-        guard.SetVisionMode(VisionConeRenderer.Mode.Disabled);
-        guard.FlashColor(new Color(0.4f, 0.7f, 1f), timer);
-        Sfx.Play(SfxId.GuardStunned, guard.transform.position);
-    }
-
-    public void Tick()
+    public override void Tick()
     {
         timer -= Time.deltaTime;
         if (timer > 0f) return;
-
-        if (guard.Senses.CanSeePlayer) guard.Machine.ChangeState(guard.ChaseState);
-        else guard.Machine.ChangeState(guard.PatrolState);
+        if (Enemy.Senses.CanSeePlayer) Enemy.Machine.ChangeState(Enemy.ChaseState);
+        else Enemy.Machine.ChangeState(Enemy.SearchState);
     }
 
-    public void Exit()
-    {
-        guard.ResetColor();
-    }
+    public override void Exit() => Enemy.Visual.SetStunned(false);
 }

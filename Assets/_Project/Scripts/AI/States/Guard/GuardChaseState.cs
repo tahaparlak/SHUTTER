@@ -1,48 +1,23 @@
-using UnityEngine;
-
-// Oyuncuyu A* ile kovalar. Görürse güncel konuma, göremezse son görüldüğü yere gider.
-// loseSightTime boyunca göremezse devriyeye döner.
-public class GuardChaseState : IState
+// Kovalama: oyuncuyu A* ile izler. Görürse güncel konuma, göremezse son görüldüğü yere gider.
+// loseSightTime boyunca göremezse aramaya geçer.
+public class GuardChaseState : EnemyState<ShadowGuard>
 {
-    private readonly ShadowGuard guard;
+    public override string Name => "Kovalama";
+    public GuardChaseState(ShadowGuard guard) : base(guard) { }
 
-    public string Name => "Takip";
+    public override void Enter() => Enemy.SetThreat(ThreatLevel.Hostile);
 
-    public GuardChaseState(ShadowGuard guard)
+    public override void Tick()
     {
-        this.guard = guard;
-    }
-
-    public void Enter()
-    {
-        guard.SetVisionMode(VisionConeRenderer.Mode.Alert);
-    }
-
-    public void Tick()
-    {
-        EnemySenses senses = guard.Senses;
-
+        EnemySenses senses = Enemy.Senses;
         if (senses.CanSeePlayer)
         {
-            if (senses.DistanceToPlayer <= guard.GuardData.attackRange)
-            {
-                guard.Machine.ChangeState(guard.AttackState);
-                return;
-            }
-            guard.Mover.MoveTo(guard.Player.position, guard.GuardData.chaseSpeed);
+            if (senses.DistanceToPlayer <= Enemy.GuardData.attackRange) Enemy.Machine.ChangeState(Enemy.AttackState);
+            else Enemy.Mover.MoveTo(Enemy.Player.position, Enemy.GuardData.chaseSpeed);
         }
-        else if (senses.TimeSinceLastSeen > guard.Data.loseSightTime)
-        {
-            guard.Machine.ChangeState(guard.PatrolState);
-        }
-        else
-        {
-            guard.Mover.MoveTo(senses.LastKnownPlayerPosition, guard.GuardData.chaseSpeed);
-        }
+        else if (senses.TimeSinceLastSeen > Enemy.Data.loseSightTime) Enemy.Machine.ChangeState(Enemy.SearchState);
+        else Enemy.Mover.MoveTo(senses.LastKnownPlayerPosition, Enemy.GuardData.chaseSpeed);
     }
 
-    public void Exit()
-    {
-        guard.Mover.Stop();
-    }
+    public override void Exit() => Enemy.Mover.Stop();
 }

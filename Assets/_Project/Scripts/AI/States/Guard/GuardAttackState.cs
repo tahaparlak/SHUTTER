@@ -1,52 +1,42 @@
 using UnityEngine;
 
-// Yakın dövüş saldırısı: önce kısa "windup" (renk uyarısı), sonra vuruş, sonra cooldown.
+// Yakın dövüş: önce mızrağı kaldırır (uyarı süresi), sonra vurur, sonra bekler.
 // Vuruş anında oyuncu hâlâ menzildeyse hasar verir (oyuncunun kaçma şansı var).
-public class GuardAttackState : IState
+public class GuardAttackState : EnemyState<ShadowGuard>
 {
-    private readonly ShadowGuard guard;
     private float timer;
     private bool hasStruck;
 
-    public string Name => "Saldırı";
+    public override string Name => "Saldırı";
+    public GuardAttackState(ShadowGuard guard) : base(guard) { }
 
-    public GuardAttackState(ShadowGuard guard)
+    public override void Enter()
     {
-        this.guard = guard;
-    }
-
-    public void Enter()
-    {
-        guard.Mover.Stop();
-        guard.Mover.SetLookTarget(guard.Player);
-        timer = guard.GuardData.attackWindup;
+        Enemy.SetThreat(ThreatLevel.Hostile);
+        Enemy.Mover.Stop();
+        Enemy.Mover.SetLookTarget(Enemy.Player);
+        timer = Enemy.GuardData.attackWindup;
         hasStruck = false;
-        guard.FlashColor(new Color(1f, 0.6f, 0.1f), guard.GuardData.attackWindup); // telegraph
+        Enemy.Visual.PlayAttack(Enemy.GuardData.attackWindup);
     }
 
-    public void Tick()
+    public override void Tick()
     {
         timer -= Time.deltaTime;
         if (timer > 0f) return;
-
-        if (!hasStruck)
+        if (hasStruck) // bekleme bitti: kovalamaya dön (yakınsa hemen tekrar saldırır)
         {
-            hasStruck = true;
-            Sfx.Play(SfxId.GuardSwing, guard.transform.position);
-            timer = guard.GuardData.attackCooldown;
+            Enemy.Machine.ChangeState(Enemy.ChaseState);
+            return;
+        }
 
-            bool inRange = guard.Senses.DistanceToPlayer <= guard.GuardData.attackRange + 0.3f;
-            if (inRange) guard.PlayerDamageable?.TakeDamage(guard.GuardData.attackDamage, guard.transform.position);
-        }
-        else
-        {
-            // Cooldown bitti: kovalamaya dön (yakınsa Chase hemen tekrar Attack'a geçer)
-            guard.Machine.ChangeState(guard.ChaseState);
-        }
+        hasStruck = true;
+        timer = Enemy.GuardData.attackCooldown;
+        Enemy.Mover.ClearLookTarget(); // vuruştan sonra dönemez: arkasına kaçmak ödüllendirilir
+        Sfx.Play(SfxId.GuardSwing, Enemy.transform.position);
+        if (Enemy.Senses.DistanceToPlayer <= Enemy.GuardData.attackRange + 0.35f)
+            Enemy.PlayerDamageable?.TakeDamage(Enemy.GuardData.attackDamage, Enemy.transform.position);
     }
 
-    public void Exit()
-    {
-        guard.Mover.ClearLookTarget();
-    }
+    public override void Exit() => Enemy.Mover.ClearLookTarget();
 }

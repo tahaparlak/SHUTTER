@@ -1,77 +1,75 @@
 using UnityEngine;
 
 // Menzilli saldırı: tercih edilen mesafeyi korur (uzaksa yaklaşır, yakınsa geri çekilir) ve ateş eder.
-// Oyuncu çok yaklaşırsa Flee'ye, uzun süre göremezse Patrol'e geçer.
-public class WispAttackState : IState
+// Oyuncu çok yaklaşırsa kaçar, uzun süre göremezse aramaya geçer.
+public class WispAttackState : EnemyState<PhantomWisp>
 {
     private const float DistanceTolerance = 0.75f;
-
-    private readonly PhantomWisp wisp;
     private float fireTimer;
+    private bool casting;
 
-    public string Name => "Saldırı";
+    public override string Name => "Saldırı";
+    public WispAttackState(PhantomWisp wisp) : base(wisp) { }
 
-    public WispAttackState(PhantomWisp wisp)
+    public override void Enter()
     {
-        this.wisp = wisp;
+        Enemy.SetThreat(ThreatLevel.Hostile);
+        Enemy.Mover.SetLookTarget(Enemy.Player);
+        fireTimer = Enemy.WispData.fireCooldown * 0.5f; // görür görmez değil, kısa gecikmeyle ilk atış
+        casting = false;
     }
 
-    public void Enter()
+    public override void Tick()
     {
-        wisp.SetVisionMode(VisionConeRenderer.Mode.Alert);
-        wisp.Mover.SetLookTarget(wisp.Player);
-        fireTimer = wisp.WispData.fireCooldown * 0.5f; // görür görmez değil, kısa gecikmeyle ilk atış
-    }
-
-    public void Tick()
-    {
-        PhantomWispData d = wisp.WispData;
-        EnemySenses senses = wisp.Senses;
-
+        PhantomWispData d = Enemy.WispData;
+        EnemySenses senses = Enemy.Senses;
         if (!senses.CanSeePlayer)
         {
-            if (senses.TimeSinceLastSeen > d.loseSightTime) wisp.Machine.ChangeState(wisp.PatrolState);
-            else wisp.Mover.MoveTo(senses.LastKnownPlayerPosition, d.combatMoveSpeed);
+            casting = false;
+            if (senses.TimeSinceLastSeen > d.loseSightTime) Enemy.Machine.ChangeState(Enemy.SearchState);
+            else Enemy.Mover.MoveTo(senses.LastKnownPlayerPosition, d.combatMoveSpeed);
             return;
         }
 
         float distance = senses.DistanceToPlayer;
         if (distance < d.tooCloseDistance)
         {
-            wisp.FleeState.SetThreat(wisp.Player.position);
-            wisp.Machine.ChangeState(wisp.FleeState);
+            Enemy.FleeState.SetThreat(Enemy.Player.position);
+            Enemy.Machine.ChangeState(Enemy.FleeState);
             return;
         }
 
-        // Mesafe koruma
-        Vector2 myPos = wisp.transform.position;
-        Vector2 playerPos = wisp.Player.position;
-        if (distance > d.preferredDistance + DistanceTolerance)
-        {
-            wisp.Mover.MoveTo(playerPos, d.combatMoveSpeed);
-        }
-        else if (distance < d.preferredDistance - DistanceTolerance)
-        {
-            Vector2 away = (myPos - playerPos).normalized;
-            wisp.Mover.MoveTo(myPos + away * 1.5f, d.combatMoveSpeed);
-        }
-        else
-        {
-            wisp.Mover.Stop();
-        }
-
-        // Ateş
-        fireTimer -= Time.deltaTime;
-        if (fireTimer <= 0f)
-        {
-            wisp.FireAtPlayer();
-            fireTimer = d.fireCooldown;
-        }
+        KeepDistance(distance, d);
+        TickFire(d);
     }
 
-    public void Exit()
+    private void KeepDistance(float distance, PhantomWispData d)
     {
-        wisp.Mover.ClearLookTarget();
-        wisp.Mover.Stop();
+        Vector2 me = Enemy.transform.position, player = Enemy.Player.position;
+        if (casting) Enemy.Mover.Stop();
+        else if (distance > d.preferredDistance + DistanceTolerance) Enemy.Mover.MoveTo(player, d.combatMoveSpeed);
+        else if (distance < d.preferredDistance - DistanceTolerance)
+            Enemy.Mover.MoveTo(me + (me - player).normalized * 1.5f, d.combatMoveSpeed);
+        else Enemy.Mover.Stop();
+    }
+
+    private void TickFire(PhantomWispData d)
+    {
+        fireTimer -= Time.deltaTime;
+        if (!casting && fireTimer <= d.castTime) // toplanma: oyuncu atışın geleceğini görür
+        {
+            casting = true;
+            Enemy.Visual.PlayAttack(d.castTime);
+        }
+        if (fireTimer > 0f) return;
+        casting = false;
+        fireTimer = d.fireCooldown;
+        Enemy.FireAtPlayer();
+    }
+
+    public override void Exit()
+    {
+        Enemy.Mover.ClearLookTarget();
+        Enemy.Mover.Stop();
     }
 }

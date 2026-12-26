@@ -1,51 +1,43 @@
 using UnityEngine;
 
-// Tehditten (oyuncu veya flaş) uzaklaşan yürünebilir bir noktaya kaçar.
-// Süre dolunca oyuncuyu görüyorsa Attack'a, görmüyorsa Patrol'e döner.
-public class WispFleeState : IState
+// Kaçış: tehditten (oyuncu veya flaş) uzaklaşan yürünebilir bir noktaya gider.
+// Süre dolunca oyuncuyu görüyorsa saldırıya, görmüyorsa devriyeye döner.
+public class WispFleeState : EnemyState<PhantomWisp>
 {
-    private readonly PhantomWisp wisp;
-    private Vector2 threatPosition;
-    private Vector2 fleeTarget;
+    private Vector2 threatPosition, target;
     private float timer;
 
-    public string Name => "Kaçış";
+    public override string Name => "Kaçış";
+    public WispFleeState(PhantomWisp wisp) : base(wisp) { }
 
-    public WispFleeState(PhantomWisp wisp)
+    public void SetThreat(Vector2 position) => threatPosition = position; // kaçmadan önce neyden kaçacağını belirt
+
+    public override void Enter()
     {
-        this.wisp = wisp;
-    }
+        timer = Enemy.WispData.fleeDuration * GameSession.Difficulty.stunTime;
+        Enemy.SetThreat(ThreatLevel.Disabled);
+        Enemy.Visual.SetStunned(true); // korku pozu
 
-    // Kaçmadan önce neyden kaçacağını belirt.
-    public void SetThreat(Vector2 position) => threatPosition = position;
-
-    public void Enter()
-    {
-        timer = wisp.WispData.fleeDuration;
-        wisp.SetVisionMode(VisionConeRenderer.Mode.Disabled);
-        wisp.FlashColor(new Color(0.6f, 1f, 0.9f), 0.25f);
-
-        Vector2 myPos = wisp.transform.position;
-        Vector2 away = myPos - threatPosition;
+        Vector2 me = Enemy.transform.position;
+        Vector2 away = me - threatPosition;
         if (away.sqrMagnitude < 0.01f) away = Random.insideUnitCircle;
-        Vector2 rawTarget = myPos + away.normalized * wisp.WispData.fleeDistance;
-
-        fleeTarget = PathGrid.Instance != null ? PathGrid.Instance.GetNearestWalkablePoint(rawTarget) : rawTarget;
+        Vector2 raw = me + away.normalized * Enemy.WispData.fleeDistance;
+        target = PathGrid.Instance != null ? PathGrid.Instance.GetNearestWalkablePoint(raw) : raw;
     }
 
-    public void Tick()
+    public override void Tick()
     {
-        wisp.Mover.MoveTo(fleeTarget, wisp.WispData.fleeSpeed);
-
+        Enemy.Mover.MoveTo(target, Enemy.WispData.fleeSpeed);
         timer -= Time.deltaTime;
         if (timer > 0f) return;
-
-        bool canFight = wisp.Senses.CanSeePlayer && wisp.Senses.DistanceToPlayer >= wisp.WispData.tooCloseDistance;
-        wisp.Machine.ChangeState(canFight ? wisp.AttackState : wisp.PatrolState);
+        bool canFight = Enemy.Senses.CanSeePlayer && Enemy.Senses.DistanceToPlayer >= Enemy.WispData.tooCloseDistance;
+        if (canFight) Enemy.Machine.ChangeState(Enemy.AttackState);
+        else Enemy.Machine.ChangeState(Enemy.PatrolState);
     }
 
-    public void Exit()
+    public override void Exit()
     {
-        wisp.Mover.Stop();
+        Enemy.Visual.SetStunned(false);
+        Enemy.Mover.Stop();
     }
 }

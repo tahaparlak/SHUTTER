@@ -1,18 +1,25 @@
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-// Teslim için Windows build'i alır: SHUTTER > 3 - Windows Build Al
+// Teslim için Windows build'i alır: SHUTTER > 4 - Windows Build Al
 // Çıktı: <proje>/Builds/Windows/SHUTTER.exe (Builds klasörü Git'e girmez).
 public static class ShutterBuild
 {
     private const string OutputPath = "Builds/Windows/SHUTTER.exe";
 
-    [MenuItem("SHUTTER/3 - Windows Build Al")]
+    [MenuItem("SHUTTER/4 - Windows Build Al")]
     public static void BuildWindows()
     {
+        PlayerSettings.companyName = "CSE4213";
         PlayerSettings.productName = "SHUTTER";
+        PlayerSettings.bundleVersion = "1.0.0";
+        PlayerSettings.SplashScreen.show = false; // oyun kendi diyafram geçişiyle açılır
+        PlayerSettings.runInBackground = false;   // pencere arkadayken oyun durur
+        var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/AppIcon.png");
+        PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
         PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
         PlayerSettings.defaultIsNativeResolution = true;
 

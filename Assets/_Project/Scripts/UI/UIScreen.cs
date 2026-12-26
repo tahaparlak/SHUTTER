@@ -51,7 +51,11 @@ public class UIScreen : MonoBehaviour
     {
         if (!value && EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null &&
             EventSystem.current.currentSelectedGameObject.transform.IsChildOf(transform))
+        {
             lastSelected = EventSystem.current.currentSelectedGameObject;
+            // Seçim boşaltılmazsa ekran yeniden açılınca aynı düğme "zaten seçili" sayılır ve vurgusu görünmez.
+            EventSystem.current.SetSelectedGameObject(null);
+        }
         Group.interactable = Group.blocksRaycasts = value;
         if (!value || EventSystem.current == null) return;
         GameObject target = lastSelected != null && lastSelected.activeInHierarchy ? lastSelected : firstSelected != null ? firstSelected.gameObject : null;

@@ -71,11 +71,5 @@ public class GameScreens : MonoBehaviour
     public void Back() => navigator.Back();
     public void NextLevel() => SceneFlow.NextLevel();
     public void MainMenu() => SceneFlow.GoToMenu();
-
-    public void Restart()
-    {
-        // Sonsuz Gece'de ölmek koşuyu bitirir: baştan, yeni bir müzeyle başlanır.
-        if (SceneFlow.IsEndless && gameState.CurrentState == GameState.GameOver) SceneFlow.PlayEndless();
-        else SceneFlow.Restart();
-    }
+    public void Restart() => SceneFlow.Restart();
 }

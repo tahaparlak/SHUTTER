@@ -37,7 +37,13 @@ public static class SceneFlow
     public static bool HasNextLevel => IsEndless || CurrentLevelIndex >= 0 && CurrentLevelIndex + 1 < GameConfig.Instance.levels.Length;
 
     public static void GoToMenu() => Load(MenuScene);
-    public static void Restart() => Load(SceneManager.GetActiveScene().name);
+    // Sonsuz Gece'de yeniden başlamak yeni bir gece demektir; aynı salonu tekrarlayıp puan biriktirilemez.
+    public static void Restart()
+    {
+        if (IsEndless) PlayEndless();
+        else Load(SceneManager.GetActiveScene().name);
+    }
+
     public static void PlayLevel(int index) => Load(GameConfig.Instance.levels[index].sceneName);
 
     public static void PlayEndless()
@@ -51,7 +57,7 @@ public static class SceneFlow
         if (IsEndless)
         {
             GameSession.AdvanceEndless();
-            Restart();
+            Load(GameConfig.Instance.endless.sceneName);
         }
         else if (HasNextLevel) PlayLevel(CurrentLevelIndex + 1);
         else GoToMenu();

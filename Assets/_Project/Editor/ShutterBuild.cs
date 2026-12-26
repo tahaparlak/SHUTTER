@@ -15,7 +15,7 @@ public static class ShutterBuild
     {
         PlayerSettings.companyName = "CSE4213";
         PlayerSettings.productName = "SHUTTER";
-        PlayerSettings.bundleVersion = "1.0.0";
+        PlayerSettings.bundleVersion = "1.0.1";
         PlayerSettings.SplashScreen.show = false; // oyun kendi diyafram geçişiyle açılır
         PlayerSettings.runInBackground = false;   // pencere arkadayken oyun durur
         var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/AppIcon.png");

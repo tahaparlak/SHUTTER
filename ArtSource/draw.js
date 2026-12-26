@@ -1,0 +1,14 @@
+// Ortak SVG çizim yardımcıları (eşyalar, arayüz ve efektler kullanır)
+'use strict';
+const OL = '#0e0a08';
+const P = (d, fill, o = {}) => `<path d="${d}" fill="${fill}" stroke="${o.s ?? OL}" stroke-width="${o.w ?? 3}" stroke-linejoin="round" stroke-linecap="round" ${o.x ?? ''}/>`;
+const E = (cx, cy, rx, ry, fill, o = {}) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${o.s ?? OL}" stroke-width="${o.w ?? 3}" ${o.x ?? ''}/>`;
+const R = (x, y, w, h, fill, o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r ?? 0}" fill="${fill}" stroke="${o.s ?? OL}" stroke-width="${o.w ?? 3}" ${o.x ?? ''}/>`;
+const L = (d, s, w, x = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const G = (t, b, x = '') => `<g transform="${t}" ${x}>${b}</g>`;
+const T = (x, y, s, size, fill, o = {}) => `<text x="${x}" y="${y}" font-family="${o.f ?? 'Segoe UI Historic'}" font-size="${size}" fill="${fill}" text-anchor="middle" ${o.x ?? ''}>${s}</text>`;
+const st = a => a.map(([o, c, al]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${al ?? 1}"/>`).join('');
+const lg = (id, s, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${st(s)}</linearGradient>`;
+const rg = (id, s, cx = .5, cy = .5, r = .5) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${st(s)}</radialGradient>`;
+const DEFS = lg('gold', [[0, '#fff3bf'], [.3, '#f2c14e'], [.65, '#b97d23'], [1, '#6b430f']], .5, 1) + lg('goldH', [[0, '#7a4d14'], [.25, '#f2c14e'], [.45, '#fff3bf'], [.7, '#c98d2c'], [1, '#6b430f']], 1, 0) + lg('lapis', [[0, '#5d9be0'], [.5, '#2b5aa0'], [1, '#132c57']], .4, 1) + lg('terra', [[0, '#d8674a'], [1, '#6e2516']]) + lg('stone', [[0, '#c9b088'], [.5, '#97805c'], [1, '#54432f']], .3, 1) + lg('stoneH', [[0, '#5e4b35'], [.25, '#b79c74'], [.45, '#d8c096'], [.75, '#8e7552'], [1, '#463725']], 1, 0) + lg('gran', [[0, '#8f8b80'], [.5, '#5f5c54'], [1, '#322f2a']], .3, 1) + lg('granH', [[0, '#37342f'], [.3, '#85816f'], [.5, '#9d998a'], [1, '#3a3732']], 1, 0) + lg('black', [[0, '#5a5766'], [.4, '#2a2833'], [1, '#0f0e14']], .4, 1) + lg('bronze', [[0, '#e0a266'], [.5, '#8f5526'], [1, '#43230d']], .4, 1) + lg('wood', [[0, '#7a5232'], [1, '#38220f']]) + lg('teal', [[0, '#5fd6c2'], [.5, '#1f8478'], [1, '#0c3d3c']], .3, 1) + lg('glass', [[0, '#dff6ff', .5], [.4, '#9fd0e0', .16], [1, '#cfeaf5', .3]], 1, 1) + `<filter id="b4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter><filter id="b10" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>`;
+const shade = (cx, cy, rx, ry, o = .45) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#000" opacity="${o}" filter="url(#b4)"/>`;

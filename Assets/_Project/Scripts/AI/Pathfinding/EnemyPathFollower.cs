@@ -19,6 +19,7 @@ public class EnemyPathFollower : MonoBehaviour
     private Vector2 destination, desiredFacing = Vector2.down;
     private float speed, speedScale = 1f, repathInterval = 0.35f, repathTimer, stuckTimer, lookSeed;
     private Transform lookTarget;
+    private bool pathOutdated; // hedef değişti ama yol henüz yeniden hesaplanmadı
 
     public bool IsMoving { get; private set; }
     public bool HasArrived { get; private set; } = true;
@@ -49,6 +50,7 @@ public class EnemyPathFollower : MonoBehaviour
         HasArrived = false;
         IsMoving = true;
         if (repathTimer <= 0f || path.Count == 0) RecalculatePath();
+        else pathOutdated = true;
     }
 
     public void Stop()
@@ -139,8 +141,10 @@ public class EnemyPathFollower : MonoBehaviour
         Facing = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
     }
 
+    // Yol bitti. Bu arada hedef değiştiyse aslında varılmadı: beklemeden yeni hedefe yol iste.
     private void Arrive()
     {
+        if (pathOutdated) { RecalculatePath(); return; }
         HasArrived = true;
         IsMoving = false;
     }
@@ -148,6 +152,7 @@ public class EnemyPathFollower : MonoBehaviour
     private void RecalculatePath(bool allowDirect = true)
     {
         repathTimer = repathInterval;
+        pathOutdated = false;
         path.Clear();
         pathIndex = 0;
 

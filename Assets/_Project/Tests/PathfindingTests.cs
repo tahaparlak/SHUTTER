@@ -71,4 +71,29 @@ public class PathfindingTests
             if (path != null) Assert.LessOrEqual(AStarPathfinder.Heuristic(start, goal), Cost(path) + 0.01f);
         }
     }
+
+    // Eski yolun sonuna gelindiği anda hedef değişmişse düşman "vardım" sanıp donmamalı.
+    [Test]
+    public void YolTakibi_HedefDegisinceDonmaz()
+    {
+        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var go = new GameObject("Takipci", typeof(Rigidbody2D), typeof(EnemyPathFollower));
+        try
+        {
+            var body = go.GetComponent<Rigidbody2D>();
+            var mover = go.GetComponent<EnemyPathFollower>();
+            typeof(EnemyPathFollower).GetMethod("Awake", hidden).Invoke(mover, null);
+            var follow = typeof(EnemyPathFollower).GetMethod("FollowPath", hidden);
+
+            mover.MoveTo(new Vector2(1f, 0f), 3f);
+            mover.MoveTo(new Vector2(3f, 0f), 3f); // yeniden hesaplama süresi dolmadan hedef değişti
+            body.position = new Vector2(1f, 0f);   // eski yolun sonu
+            follow.Invoke(mover, null);
+
+            Assert.IsFalse(mover.HasArrived);
+            Assert.IsTrue(mover.IsMoving);
+            Assert.AreEqual(3f, mover.CurrentPath[mover.CurrentPath.Count - 1].x, 0.001f);
+        }
+        finally { Object.DestroyImmediate(go); }
+    }
 }

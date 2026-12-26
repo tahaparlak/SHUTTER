@@ -14,6 +14,11 @@ flaş muhafızları sersemletir, mühürlü kapıları açar, mermileri havada y
 | ![Oynanış](docs/oynanis.jpg) | ![Horus Nöbetçisi](docs/nobetci.jpg) |
 | ![Bölüm seçimi](docs/bolumler.jpg) | ![Bitiş ekranı](docs/bitis.jpg) |
 
+## Geliştiriciler
+
+- [@tahaparlak](https://github.com/tahaparlak)
+- [@GulseDemirturk](https://github.com/GulseDemirturk)
+
 ## Çalıştırma
 
 **Oyunu oynamak:** `SHUTTER.exe` dosyasını çalıştır (Windows 10/11, 64 bit). Yanındaki klasör ve DLL'lerden ayırma.
